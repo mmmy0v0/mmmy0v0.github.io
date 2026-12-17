@@ -105,9 +105,7 @@ FGSM 默认是无目标攻击：让损失变大，至于判成哪一类不管。
 对抗训练在干净样本之外加入 FGSM 生成的对抗样本一起训练：
 
 $$
-\tilde J(\theta,x,y)
-= \alpha J(\theta,x,y)
-+ (1-\alpha)J\bigl(\theta,\;x+\varepsilon\mathrm{sign}(\nabla_xJ(\theta,x,y)),\;y\bigr)
+\tilde J(\theta,x,y) = \alpha J(\theta,x,y) + (1-\alpha)J\bigl(\theta,\;x+\varepsilon\mathrm{sign}(\nabla_xJ(\theta,x,y)),\;y\bigr)
 $$
 
 论文所有实验取 $\alpha=0.5$，即干净样本和对抗样本各占一半。训练时每个 batch 都用**当前模型**重新生成对抗样本，而不是固定一份数据；论文的说法是“不断更新对抗样本的供应”，这样模型不能只记住一批固定样本。作者也承认 $\alpha=0.5$ 是初始猜测，没有系统调参。
