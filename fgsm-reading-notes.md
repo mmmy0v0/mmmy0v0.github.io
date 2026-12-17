@@ -153,7 +153,7 @@ $$
 | L∞ 范数 | $\lVert\delta\rVert_\infty=\max_i\lvert\delta_i\rvert$，所有坐标绝对值的最大值。 | 扰动预算；约束每个像素的改动上限，不是总改动量。 |
 | ε | 每个像素允许改动的最大绝对值。 | 控制攻击强度；论文在 MNIST 用 0.25、CIFAR-10 用 0.1、ImageNet 用 0.007。因预处理和像素尺度不同，不能直接横向比较。 |
 | sign | 符号函数：正数取 $+1$，负数取 $-1$。 | FGSM 逐像素取梯度符号，把每个像素推到 $\pm\varepsilon$。 |
-| min-max | 外层最小化模型参数，内层最大化扰动下的损失：$\min_\theta\max_{\lVert\delta\rVert_\infty\le\varepsilon}J(\theta,x+\delta,y)$。 | 鲁棒优化的标准形式；论文的 FGSM 只是一步内层近似，训练也不是严格鞍点优化。 |
+| min-max | 外层最小化模型参数，内层最大化扰动下的损失：$`\min_\theta\max_{\lVert\delta\rVert_\infty\le\varepsilon}J(\theta,x+\delta,y)`$。 | 鲁棒优化的标准形式；论文的 FGSM 只是一步内层近似，训练也不是严格鞍点优化。 |
 | softplus | $\zeta(z)=\log(1+e^z)$，ReLU 的光滑近似，导数 sigmoid。 | 论文在逻辑回归里用它写损失；$y=+1$ 时对抗训练目标为 $\zeta(\varepsilon\lVert w\rVert_1-w\cdot x-b)$。 |
 | 对抗训练 | 在干净样本和对抗样本上同时优化，常见形式是 $\alpha J(x)+(1-\alpha)J(x_{adv})$。 | 本文的“利用”部分；让模型在最坏方向上也有 margin，兼有正则化效果。 |
 | 对抗错误率 | 对测试图片加扰动后，预测错误的比例。 | 不是准确率；99.9% 表示攻击后几乎全错，不是模型准确率 99.9%。 |
