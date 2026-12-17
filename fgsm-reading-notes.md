@@ -48,7 +48,7 @@ $$
 每个像素 $x_i$ 对分数的贡献是 $w_i x_i$。攻击者把 $x_i$ 改成 $x_i+\eta_i$，并且限制每个像素的改动不超过 $`\varepsilon`$。这里用的是 L∞ 范数：
 
 $$
-\|\eta\|_\infty = \max_i |\eta_i| \le \varepsilon
+\lVert\eta\rVert_\infty = \max_i |\eta_i| \le \varepsilon
 $$
 
 它约束的是**单个像素最多改多少**，不是所有改动加起来的总量。分数变化为：
@@ -60,8 +60,8 @@ $$
 在 $|\eta_i|\le\varepsilon$ 下，让每一项都取最大值、方向与 $w_i$ 一致，就得到：
 
 $$
-\eta_i = \varepsilon\mathrm{sign}(w_i),\qquad
-\Delta s = \varepsilon\sum_i |w_i| = \varepsilon\|w\|_1
+\eta_i = \varepsilon\mathrm{sign}(w_i),
+\Delta s = \varepsilon\sum_i |w_i| = \varepsilon\lVert w\rVert_1
 $$
 
 如果 $w$ 有 $n$ 维，平均每个权重绝对值为 $m$，分数大约增加 $\varepsilon mn$。**$`\varepsilon`$ 不随维度增长，但项数 $n$ 在增长，所以总影响会随维度累加。**
@@ -79,7 +79,7 @@ $$
 对参数 $\theta$、输入 $x$、正确标签 $y$，训练损失记为 $J(\theta,x,y)$。FGSM 定义如下：
 
 $$
-\eta = \varepsilon\mathrm{sign}(\nabla_x J(\theta,x,y)),\qquad
+\eta = \varepsilon\mathrm{sign}(\nabla_x J(\theta,x,y)),
 x' = x + \eta
 $$
 
@@ -104,7 +104,7 @@ FGSM 默认是无目标攻击：让损失变大，至于判成哪一类不管。
 对抗训练在干净样本之外加入 FGSM 生成的对抗样本一起训练：
 
 $$
-\tilde J(\theta,x,y) = \alpha J(\theta,x,y) + (1-\alpha)J\bigl(\theta, x+\varepsilon\mathrm{sign}(\nabla_xJ(\theta,x,y)), y\bigr)
+\tilde J(\theta,x,y) = \alpha J(\theta,x,y) + (1-\alpha)J(\theta, x+\varepsilon\mathrm{sign}(\nabla_xJ(\theta,x,y)), y)
 $$
 
 论文所有实验取 $\alpha=0.5$，即干净样本和对抗样本各占一半。训练时每个 batch 都用**当前模型**重新生成对抗样本，而不是固定一份数据；论文的说法是“不断更新对抗样本的供应”，这样模型不能只记住一批固定样本。作者也承认 $\alpha=0.5$ 是初始猜测，没有系统调参。
@@ -112,7 +112,7 @@ $$
 标准的鲁棒优化写法是 min-max：外层最小化参数 $\theta$，内层最大化扰动 $\delta$ 下的损失，即
 
 $$
-\min_\theta \max_{\|\delta\|_\infty\le\varepsilon} J(\theta,x+\delta,y)
+\min_\theta \max_{\lVert\delta\rVert_\infty\le\varepsilon} J(\theta,x+\delta,y)
 $$
 
 但 FGSM 只做了一步内层近似，而且 $`\mathrm{sign}`$ 的导数是 0 或未定义。论文讨论说：反向传播更新参数时，扰动部分没有有意义的梯度；模型无法“预见”对手会怎样随着参数变化而调整攻击。实际实现是把生成的对抗样本当作固定训练点，用它算损失再更新 $\theta$。所以这不是严格的 min-max 鞍点优化，而是一个启发式鲁棒训练。
@@ -126,13 +126,13 @@ $$
 在线性逻辑回归上，这个目标变得很干净。以 $y=+1$ 为例，对抗训练后的损失是：
 
 $$
-\zeta(\varepsilon\|w\|_1 - w\cdot x - b)
+\zeta(\varepsilon\lVert w\rVert_1 - w\cdot x - b)
 $$
 
-其中 $\zeta(z)=\log(1+e^z)$ 是 softplus 函数，它可以看成 ReLU 的光滑近似，导数是 sigmoid。$y=-1$ 时符号相应翻转。直观上，它要求正确类别的分数至少领先 $`\varepsilon|w|_1`$。这一步也说明了为什么对抗训练和 L1 权重衰减**不是一回事**：
+其中 $\zeta(z)=\log(1+e^z)$ 是 softplus 函数，它可以看成 ReLU 的光滑近似，导数是 sigmoid。$`y=-1`$ 时符号相应翻转。直观上，它要求正确类别的分数至少领先 $`\varepsilon\lVert w\rVert_1`$。这一步也说明了为什么对抗训练和 L1 权重衰减**不是一回事**：
 
 - 对抗训练是在“正确类别的领先量不够”时才产生惩罚；领先量够了，损失可以饱和、趋近于 0。
-- L1 权重衰减是始终在损失里加 $\lambda\|w\|_1$，不管模型已经分得多好，都在压权重。
+- L1 权重衰减是始终在损失里加 $\lambda\lVert w\rVert_1$，不管模型已经分得多好，都在压权重。
 - 论文认为 L1 权重衰减更“悲观”：多分类和深度网络里，它假设一个扰动能同时把所有类别的输出推到最坏方向，但实际上一个扰动只有一组像素符号，很难同时对齐所有类别的权重向量。因此 L1 会高估伤害；要用就得把系数调得很小，但太小又没效果。
 
 在深度网络上，对抗训练要有效，需要足够容量。线性模型没有隐藏层，学不出“在点附近稳定、又能区分不同类别”的函数；深度网络有隐藏层，理论上可以表示抵抗扰动的函数。通用近似定理说，只要隐藏层单元足够多，网络可以逼近任意函数；但**能表示不等于训练会找到**。标准监督训练只要求训练点上的输出正确，没有要求邻域内稳定，所以要把对抗目标显式加入训练。
@@ -153,7 +153,7 @@ $$
 | ε | 每个像素允许改动的最大绝对值。 | 控制攻击强度；论文在 MNIST 用 0.25、CIFAR-10 用 0.1、ImageNet 用 0.007。因预处理和像素尺度不同，不能直接横向比较。 |
 | sign | 符号函数：正数取 $+1$，负数取 $-1$。 | FGSM 逐像素取梯度符号，把每个像素推到 $\pm\varepsilon$。 |
 | min-max | 外层最小化模型参数，内层最大化扰动下的损失：$`\min_\theta\max_{\lVert\delta\rVert_\infty\le\varepsilon}J(\theta,x+\delta,y)`$。 | 鲁棒优化的标准形式；论文的 FGSM 只是一步内层近似，训练也不是严格鞍点优化。 |
-| softplus | $\zeta(z)=\log(1+e^z)$，ReLU 的光滑近似，导数 sigmoid。 | 论文在逻辑回归里用它写损失；$y=+1$ 时对抗训练目标为 $\zeta(\varepsilon\lVert w\rVert_1-w\cdot x-b)$。 |
+| softplus | $\zeta(z)=\log(1+e^z)$，ReLU 的光滑近似，导数 sigmoid。 | 论文在逻辑回归里用它写损失；$`y=+1`$ 时对抗训练目标为 $\zeta(\varepsilon\lVert w\rVert_1-w\cdot x-b)$。 |
 | 对抗训练 | 在干净样本和对抗样本上同时优化，常见形式是 $\alpha J(x)+(1-\alpha)J(x_{adv})$。 | 本文的“利用”部分；让模型在最坏方向上也有 margin，兼有正则化效果。 |
 | 对抗错误率 | 对测试图片加扰动后，预测错误的比例。 | 不是准确率；99.9% 表示攻击后几乎全错，不是模型准确率 99.9%。 |
 | 误判置信度 | 模型给错误类别的 softmax 概率，在被骗样本上取平均。 | 衡量“错得有多自信”；97.6% 表示错得很自信，不是准确率，也不是校准后可信度。 |
@@ -279,7 +279,7 @@ ImageNet 上，GoogLeNet 对熊猫的原始置信度是 57.7%；加 $\varepsilon
 
 ### 6.4 对抗训练不等于 L1 权重衰减
 
-线性分析里，对抗训练的目标里会出现 $\varepsilon\|w\|_1$，很容易让人以为它等价于 L1 权重衰减。我的理解是：两者只是“线性敏感度上界”长得像，机制不同。
+线性分析里，对抗训练的目标里会出现 $\varepsilon\lVert w\rVert_1$，很容易让人以为它等价于 L1 权重衰减。我的理解是：两者只是“线性敏感度上界”长得像，机制不同。
 
 - 对抗训练只要求正确类别的领先量至少到 margin；领先量够了，损失可以饱和。
 - L1 权重衰减始终惩罚权重；即使模型已经分得很好，也继续压。
