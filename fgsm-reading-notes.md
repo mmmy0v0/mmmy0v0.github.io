@@ -1,5 +1,4 @@
 # Explaining and Harnessing Adversarial Examples 阅读记录
-> 个人阅读笔记：记录我如何理解这篇论文的问题、方法、证据边界，以及还没想清楚的地方。不是论文摘要。
 
 ## 0. 基本信息
 
