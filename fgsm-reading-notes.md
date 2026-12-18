@@ -334,15 +334,4 @@ ImageNet 上，GoogLeNet 对熊猫的原始置信度是 57.7%；加 $\varepsilon
 
 所以今天它仍然是入门对抗样本的必读文献，FGSM 也仍然是最常用的 baseline。但它的 FGSM 对抗训练不是现代鲁棒性的终点。
 
-**后续阅读：**
-
-- **Szegedy 等，2014，*Intriguing properties of neural networks*（ICLR 2014，arXiv:1312.6199）。** 这篇是直接前置：对抗样本、L-BFGS 生成、迁移性都是它先系统研究的。读本文前最好先看它的摘要、引言和主要图。
-- **Kurakin、Goodfellow、Bengio，2017，*Adversarial examples in the physical world*（arXiv:1607.02533）。** 迭代 FGSM/BIM：把一步 FGSM 反复走多次，通常比单步更强；也讨论了物理世界中的对抗样本。
-- **Madry 等，2018，*Towards Deep Learning Models Resistant to Adversarial Attacks*（ICLR 2018，arXiv:1706.06083）。** PGD 对抗训练：把内层最大化做得更强，是后来最常用的鲁棒训练 baseline 之一。
-- **Carlini 和 Wagner，2017，*Towards Evaluating the Robustness of Neural Networks*（arXiv:1608.04644）。** 优化式攻击，能找到更小扰动；常用于评估防御是否真的鲁棒。
-- **Athalye、Carlini、Wagner，2018，*Obfuscated Gradients Give a False Sense of Security*（ICML 2018，arXiv:1802.00420）。** 自适应攻击；说明用固定攻击评估防御会产生虚假安全感。
-- **Croce 和 Hein，2020，*Reliable Evaluation of Adversarial Robustness with an Ensemble of Diverse Parameter-Free Attacks*（ICML 2020，arXiv:2003.01690）。** AutoAttack：把多种攻击组合成更可靠的评估；适合用来理解“怎么系统测试鲁棒性”。
-
-**我自己的阅读顺序建议：** Szegedy 2014 → 本文第 3、4、6 节 → 迭代 FGSM → PGD → CW/自适应攻击。先理解“为什么 FGSM 有效”，再理解“为什么 FGSM 不够”，这样不会把 FGSM 的结果误当成真实鲁棒性。
-
-**最后一句：** 这篇论文的价值，不只是给了我们一个公式，而是给了一个可检验的解释框架：从线性点积出发，解释生成、训练和迁移；同时，它也很清楚地留下了边界——固定 ε、单步攻击、仍然过度自信。后续工作正是围绕这些边界展开的。
+这篇论文的价值，不只是给了我们一个公式，而是给了一个可检验的解释框架：从线性点积出发，解释生成、训练和迁移；同时，它也很清楚地留下了边界——固定 ε、单步攻击、仍然过度自信。后续工作正是围绕这些边界展开的。
