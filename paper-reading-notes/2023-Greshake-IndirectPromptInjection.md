@@ -41,8 +41,13 @@ LLM 正在从“聊天接口”变成“应用底座”：应用会先检索网�
 
 **攻击链。** 攻击者先植入指令，用户正常提问，应用检索或打开外部内容，模型把外部内容与用户问题一起读入同一上下文，随后执行其中的指令，调用工具或生成被操纵的回答。
 
-```mermaid
-flowchart LR
+<p align="center"><img src="images/2023-Greshake-IndirectPromptInjection-flowchart.png" width="285" alt="间接提示注入攻击链流程图"></p>
+
+<details>
+<summary>Mermaid 源码</summary>
+
+```text
+flowchart TD
     A[攻击者植入指令] --> B[网页/邮件/代码包/长期记忆]
     B --> C[用户正常提问]
     C --> D[应用检索或打开外部内容]
@@ -50,6 +55,8 @@ flowchart LR
     E --> F[调用工具/生成被操纵输出]
     F --> G[数据外泄/欺诈/持久化/拒绝服务]
 ```
+
+</details>
 
 **注入与分类。** 注入分为被动（等检索）、主动（邮件等）、用户驱动（诱导粘贴）和隐藏（多阶段、编码等）；威胁按危害分为六类，而不是按技巧分类，以便覆盖未来变化。
 

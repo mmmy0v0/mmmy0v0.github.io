@@ -56,8 +56,13 @@ $$
 
 论文所有实验取 α=0.5，并在训练中持续用当前模型重新生成对抗样本。由于 sign 的导数几乎处处为零或未定义，扰动项在参数更新时不能传递“对手会如何随参数调整”的信息，因此这一步是启发式处理，不是严格的 min-max 求解。为容纳更难的目标，作者把 maxout 每层从 240 个单元扩到 1600 个，并按对抗验证集错误早停。
 
-```mermaid
-flowchart LR
+<p align="center"><img src="images/2015-Goodfellow-FGSM-flowchart.png" width="320" alt="FGSM 对抗样本生成与对抗训练流程图"></p>
+
+<details>
+<summary>Mermaid 源码</summary>
+
+```text
+flowchart TD
     A["输入 x 与标签 y"] --> B["计算损失 J"]
     B --> C["对输入求梯度"]
     C --> D["逐元素取 sign 并乘 ε"]
@@ -66,6 +71,8 @@ flowchart LR
     F --> G["更新模型参数"]
     G -.->|下一批| B
 ```
+
+</details>
 
 ## 5. 实验
 

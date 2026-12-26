@@ -48,7 +48,7 @@
 
 输入最近 $h$ 个日志键 $w=(m_{t-h},\dots,m_{t-1})$，输出下一个键在 $n$ 个候选上的概率：
 
-$$P(m_t=k_i\mid w)=\operatorname{softmax}(f_\theta(w))_i$$
+$$P(m_t=k_i\mid w)=\mathrm{softmax}(f_\theta(w))_i$$
 
 训练只用正常 session：窗口前 $h$ 个键作输入、真实下一键作标签，用交叉熵优化。检测时取概率最高的 $g$ 个候选组成 $D_t$，若 $m_t\notin D_t$ 则报警。默认 $h=10,\ g=9$，LSTM 为 2 层、64 个记忆单元。
 
@@ -64,7 +64,7 @@ $$\mathrm{MSE}(\hat v_t,v_t)=\frac{1}{d}\sum_{j=1}^{d}(\hat v_{t,j}-v_{t,j})^2$$
 
 并发任务的日志会交错，直接画图会得到错误的边。DeepLog 提供两种分离方式：一是利用 LSTM 在分叉点的预测歧义，区分同一任务内的并发分支与新任务；二是用键在距离 $d$ 内的共现概率聚类，公式为
 
-$$p_d(i,j)=\frac{f_d(i,j)}{d\,f(i)}$$
+$$p_d(i,j)=\frac{f_d(i,j)}{d\cdot f(i)}$$
 
 其中 $f(i)$ 是键 $i$ 的出现次数， $f_d(i,j)$ 是二者在距离 $d$ 内共现的次数； $p_1(i,j)$ 超过阈值 $\tau$ 就连接。分离后为每个任务建有向图（节点为日志键、边为正常转移），用于在异常时定位当前执行点、预期下一步及缺失或多余事件。
 
@@ -74,8 +74,13 @@ $$p_d(i,j)=\frac{f_d(i,j)}{d\,f(i)}$$
 
 ### 4.6 检测流程
 
-```mermaid
-flowchart LR
+<p align="center"><img src="images/2017-du-deeplog-flowchart.png" width="429" alt="DeepLog 日志键与参数异常检测流程图"></p>
+
+<details>
+<summary>Mermaid 源码</summary>
+
+```text
+flowchart TD
     A["日志条目"] --> B["解析为日志键 + 参数向量"]
     B --> C["日志键序列"]
     B --> D["参数向量序列"]
@@ -89,6 +94,8 @@ flowchart LR
     I -- 否 --> J["判为正常"]
     H --> K["工作流辅助诊断"]
 ```
+
+</details>
 
 ## 5. 实验
 

@@ -51,9 +51,14 @@ $$
 Z=\frac{X-\gamma T}{\sqrt{T\gamma(1-\gamma)}}.
 $$
 
-零假设是文本生成时没有利用该绿名单规则。零假设下 $E[X]=\gamma T$、 $\operatorname{Var}(X)=T\gamma(1-\gamma)$。取 $Z>4$ 时，理论假阳性率约为 $3\times10^{-5}$。检测不需要 $\delta$，只依赖 $\gamma$、哈希与分词规则。
+零假设是文本生成时没有利用该绿名单规则。零假设下 $E[X]=\gamma T$、 $\mathrm{Var}(X)=T\gamma(1-\gamma)$。取 $Z>4$ 时，理论假阳性率约为 $3\times10^{-5}$。检测不需要 $\delta$，只依赖 $\gamma$、哈希与分词规则。
 
-```mermaid
+<p align="center"><img src="images/2023-Kirchenbauer-LLM-Watermark-flowchart.png" width="799" alt="LLM 水印生成与检测流程图"></p>
+
+<details>
+<summary>Mermaid 源码</summary>
+
+```text
 flowchart LR
     subgraph GEN [生成]
         A["前文"] --> B["模型 logits"]
@@ -68,7 +73,11 @@ flowchart LR
         R --> C["统计绿色词元数 X"]
         C --> Z["计算 Z，与阈值比较"]
     end
+    %% 仅用于并排布局
+    GEN ~~~ DET
 ```
+
+</details>
 
 ## 5. 实验
 
