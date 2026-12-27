@@ -4,7 +4,7 @@
 （原文件：`sprites/panda/idle.gif`、`sprites/panda/walk.gif`）。
 
 授权：CC0 1.0 Universal，可自由使用，无需署名（详见同目录 `LICENSE-SPRITES`）。
-本页页脚仍保留了一行素材来源，方便回溯。
+本页未强制署名（CC0）；如需在页脚标注素材来源，可自行添加。
 
 ## 本页做过的处理
 
