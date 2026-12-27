@@ -760,15 +760,18 @@
     return p.split('/').map(function (seg) { return encodeURIComponent(seg); }).join('/');
   }
 
-  function projectHref(dir, entry) {
-    const base = './projects/' + encodePath(dir) + '/';
-    if (entry && entry.toLowerCase() === 'readme.md') return base;
-    if (entry) return base + encodeURIComponent(entry);
-    return base;
+  function repoUrl(kind, path) {
+    return 'https://github.com/' + encodeURIComponent(REPO.owner) + '/' +
+      encodeURIComponent(REPO.name) + '/' + kind + '/' +
+      encodeURIComponent(REPO.branch) + '/' + encodePath(path);
+  }
+
+  function projectHref(dir) {
+    return repoUrl('tree', 'projects/' + dir);
   }
 
   function noteHref(path) {
-    return './' + encodePath(path);
+    return repoUrl('blob', path);
   }
 
   function prettify(name) {
@@ -977,12 +980,12 @@
       return;
     }
     list.innerHTML = projects.map(function (p) {
-      const href = projectHref(p.dir, p.entry);
+      const href = projectHref(p.dir);
       return (
         '<li class="card">' +
           '<div class="card-head">' +
-            '<h3 class="card-title"><a href="' + esc(href) + '">' + esc(p.title) + '</a></h3>' +
-            '<a class="card-link" href="' + esc(href) + '">↗</a>' +
+            '<h3 class="card-title"><a href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(p.title) + '</a></h3>' +
+            '<a class="card-link" href="' + esc(href) + '" target="_blank" rel="noopener">↗</a>' +
           '</div>' +
           (p.desc ? '<p class="card-desc">' + esc(p.desc) + '</p>' : '') +
           (p.tags && p.tags.length
@@ -1003,10 +1006,10 @@
       const href = noteHref(n.path);
       return (
         '<li class="card">' +
-          '<h3 class="card-title"><a href="' + esc(href) + '">' + esc(n.title) + '</a></h3>' +
+          '<h3 class="card-title"><a href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(n.title) + '</a></h3>' +
           (n.summary ? '<p class="card-desc">' + esc(n.summary) + '</p>' : '') +
           '<div class="note-links">' +
-            '<a href="' + esc(href) + '">笔记 ↗</a>' +
+            '<a href="' + esc(href) + '" target="_blank" rel="noopener">笔记 ↗</a>' +
             (n.paper ? '<span class="sep">·</span><a href="' + esc(n.paper) + '" target="_blank" rel="noopener">原文 ↗</a>' : '') +
           '</div>' +
         '</li>'
