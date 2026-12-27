@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mmmy0v0 · 个人主页</title>
+<meta name="description" content="mmmy0v0 的个人主页：项目与论文阅读笔记。">
+<style>
+  /* ============ 配色【竹林晨雾】 ============ */
+  :root {
+    --bg-1: #f7faf8;
+    --bg-2: #e8f3ec;
+    --ink: #26302a;          /* 主文字：墨灰绿 */
+    --ink-2: #5c7064;        /* 次要辅助文字 */
+    --accent: #6f9b7a;       /* 强调色 */
+    --accent-soft: #a8c3a0;  /* 标签浅绿 */
+    --bamboo: #c8dfc4;       /* 竹影浅灰绿 */
+    --card-bg: rgba(255, 255, 255, 0.58);
+    --card-border: rgba(150, 180, 160, 0.30);
+    --card-shadow: 0 10px 34px rgba(70, 100, 84, 0.07);
+  }
+
+  * { box-sizing: border-box; }
+
+  html {
+    scroll-behavior: smooth;   /* 锚点平滑滚动 */
+    background: #f7faf8;
+  }
+
+  body {
+    margin: 0;
+    position: relative;
+    z-index: 0;                /* 建立层叠上下文，让负层级背景可见 */
+    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Helvetica Neue",
+      Arial, sans-serif;       /* 无衬线系统字体栈 */
+    color: var(--ink);
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    background: transparent;
+  }
+
+  /* ============ 背景层：渐变 → 竹林 → 晨雾 → 飘叶 → 熊猫 → 正文 ============ */
+  .bg-gradient {
+    position: fixed;
+    inset: 0;
+    z-index: -4;
+    pointer-events: none;
+    background: linear-gradient(170deg, var(--bg-1) 0%, #f0f7f2 48%, var(--bg-2) 100%);
+  }
+
+  .bg-bamboo {
+    position: fixed;
+    inset: 0;
+    z-index: -3;               /* 竹林在最底（熊猫与晨雾之下） */
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .bg-bamboo svg { position: absolute; bottom: 0; display: block; }
+  .bamboo-bottom { left: 0; width: 100%; height: clamp(150px, 30vh, 290px); }
+  .bamboo-left  { left: 0; width: clamp(104px, 12vw, 168px); height: 100%; }
+  .bamboo-right { right: 0; width: clamp(104px, 12vw, 168px); height: 100%; }
+
+  .bg-mist {
+    position: fixed;
+    inset: 0;
+    z-index: -2;               /* 晨雾：罩在竹林之上、熊猫之下 */
+    pointer-events: none;
+    background:
+      linear-gradient(180deg,
+        rgba(247, 250, 248, 0.30) 0%,
+        rgba(247, 250, 248, 0) 30%,
+        rgba(247, 250, 248, 0) 58%,
+        rgba(247, 250, 248, 0.42) 100%),
+      radial-gradient(70% 38% at 50% 0%, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 70%);
+  }
+
+  /* 飘动的竹叶：整页缓慢漂浮（与熊猫同层，DOM 在熊猫之前，所以熊猫在上） */
+  .bg-floating {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .leaf {
+    position: absolute;
+    color: var(--accent-soft);
+    opacity: 0;
+    animation: leafFloat var(--dur, 22s) ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+  }
+  .leaf svg { display: block; width: 100%; height: auto; }
+  @keyframes leafFloat {
+    0%   { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+    18%  { opacity: 0.5; }
+    50%  { transform: translate3d(var(--sway, 20px), -26px, 0) rotate(175deg); opacity: 0.5; }
+    82%  { opacity: 0.5; }
+    100% { transform: translate3d(0, 0, 0) rotate(360deg); opacity: 0; }
+  }
+
+  /* 熊猫：开源像素精灵（zoo-sprites, CC0），整只完整身体 */
+  #panda {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: -1;               /* 在竹林/晨雾之上、正文之下 */
+    pointer-events: none;
+    width: clamp(72px, 7.5vw, 120px);
+    height: auto;
+    aspect-ratio: 1 / 1;
+    opacity: 0.32;
+    transform-origin: center center;
+    will-change: transform;
+    user-select: none;
+    -webkit-user-drag: none;
+    -webkit-user-select: none;
+  }
+
+  /* ============ 内容层 ============ */
+  .page {
+    position: relative;
+    z-index: 1;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* 头部 */
+  .site-header { text-align: center; padding-top: 13vh; margin-bottom: 11vh; }
+  .site-name {
+    margin: 0 0 14px;
+    font-size: clamp(1.9rem, 5vw, 2.6rem);
+    font-weight: 650;
+    letter-spacing: 0.02em;
+    line-height: 1.25;
+  }
+  .site-tagline { margin: 0; color: var(--ink-2); font-size: 1.02rem; }
+
+  .anchors { margin-top: 30px; font-size: 0.95rem; }
+  .anchors a {
+    color: var(--ink-2);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+  .anchors a:hover { color: var(--accent); }
+  .anchors .sep { margin: 0 12px; color: var(--accent-soft); }
+
+  /* 区块 */
+  section { margin-bottom: 11vh; scroll-margin-top: 6vh; }
+  .section-title {
+    margin: 0 0 26px;
+    font-size: 1.28rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+  .section-title::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0.7;
+    margin-right: 12px;
+    vertical-align: 1px;
+  }
+
+  /* 卡片列表 */
+  .cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+  .cards .empty { color: var(--ink-2); font-size: 0.9rem; opacity: 0.8; }
+  .card {
+    background: var(--card-bg);      /* 浅色半透明底，保证正文可读 */
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    box-shadow: var(--card-shadow);
+    backdrop-filter: blur(14px) saturate(1.05);
+    -webkit-backdrop-filter: blur(14px) saturate(1.05);
+    padding: 22px 26px;
+  }
+  .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
+  .card-title { margin: 0; font-size: 1.03rem; font-weight: 600; letter-spacing: 0.01em; }
+  .card-title a { color: inherit; text-decoration: none; transition: color 0.2s ease; }
+  .card-title a:hover { color: var(--accent); }
+  .card-link {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 0.9rem;
+    white-space: nowrap;
+    transition: color 0.2s ease;
+  }
+  .card-link:hover { color: var(--ink); }
+  .card-desc { margin: 10px 0 0; color: var(--ink-2); font-size: 0.93rem; line-height: 1.7; }
+
+  .tags { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; }
+  .tags li {
+    color: var(--accent);
+    background: rgba(111, 155, 122, 0.12);
+    border: 1px solid rgba(111, 155, 122, 0.18);
+    border-radius: 999px;
+    padding: 2px 11px;
+    font-size: 0.76rem;
+    line-height: 1.5;
+  }
+
+  .note-links { margin-top: 14px; font-size: 0.88rem; }
+  .note-links a { color: var(--accent); text-decoration: none; transition: color 0.2s ease; }
+  .note-links a:hover { color: var(--ink); }
+  .note-links .sep { margin: 0 10px; color: var(--accent-soft); }
+
+  /* 页脚 */
+  .site-footer {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 8vh 24px 9vh;
+    color: var(--ink-2);
+    font-size: 0.85rem;
+  }
+  .site-footer a { color: var(--accent); text-decoration: none; }
+  .site-footer a:hover { color: var(--ink); }
+  .site-footer .meta { margin-top: 6px; opacity: 0.85; }
+  .site-footer .credit { margin-top: 10px; font-size: 0.76rem; opacity: 0.62; }
+
+  /* ============ 移动端 ============ */
+  @media (max-width: 560px) {
+    .site-header { padding-top: 12vh; margin-bottom: 9vh; }
+    .card { padding: 18px 20px; }
+    .bamboo-left, .bamboo-right { width: 104px; }
+    .bamboo-bottom { height: clamp(150px, 28vh, 250px); }
+  }
+
+  /* ============ 减少动效：停掉过渡，熊猫由 JS 切换为静态图 ============ */
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .bg-floating { display: none; }
+    .anchors a, .card-link, .card-title a, .note-links a, .site-footer a { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 背景层 1：雾白 → 淡竹青渐变 -->
+<div class="bg-gradient" aria-hidden="true"></div>
+
+<!-- 背景层 2：极简浅色竹林剪影（纯内联 SVG，底部 + 两侧，低透明度） -->
+<div class="bg-bamboo" aria-hidden="true">
+  <svg class="bamboo-bottom" viewBox="0 0 1440 320" preserveAspectRatio="none"
+       xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <defs><path id="leafB" d="M0 0 C 10 -9, 34 -14, 56 -9 C 40 -1, 18 5, 0 0 Z"/></defs>
+<g opacity="0.2" stroke="#c8dfc4" stroke-linecap="round">
+  <g fill="none">
+    <path d="M110.3 318.5 Q117.0 290.6 121.6 262.8" stroke-width="6.8"/>
+    <path d="M122.0 259.8 Q126.1 231.9 127.4 204.0" stroke-width="6.2"/>
+    <path d="M127.6 201.0 Q128.8 173.1 130.2 145.2" stroke-width="5.8"/>
+    <path d="M130.4 142.2 Q132.1 114.4 134.9 86.5" stroke-width="5.2"/>
+    <path d="M199.8 318.5 Q196.5 295.0 192.6 271.5" stroke-width="5.8"/>
+    <path d="M192.2 268.5 Q188.0 245.0 185.8 221.5" stroke-width="5.2"/>
+    <path d="M185.6 218.5 Q184.0 195.0 185.0 171.5" stroke-width="4.8"/>
+    <path d="M300.3 318.5 Q304.8 293.5 308.2 268.5" stroke-width="7.8"/>
+    <path d="M308.6 265.5 Q311.8 240.5 313.1 215.5" stroke-width="7.2"/>
+    <path d="M313.2 212.5 Q314.2 187.5 314.4 162.5" stroke-width="6.8"/>
+    <path d="M314.4 159.5 Q314.6 134.5 315.4 109.5" stroke-width="6.2"/>
+    <path d="M315.5 106.5 Q316.4 81.5 317.9 56.5" stroke-width="5.8"/>
+    <path d="M379.8 318.5 Q376.5 298.3 372.7 278.2" stroke-width="4.8"/>
+    <path d="M372.1 275.2 Q368.0 255.0 365.8 234.8" stroke-width="4.5"/>
+    <path d="M365.5 231.8 Q364.0 211.7 365.0 191.5" stroke-width="4.2"/>
+    <path d="M470.4 318.5 Q477.4 292.5 482.2 266.5" stroke-width="6.8"/>
+    <path d="M482.8 263.5 Q487.1 237.5 488.4 211.5" stroke-width="6.2"/>
+    <path d="M488.6 208.5 Q489.8 182.5 490.9 156.5" stroke-width="5.8"/>
+    <path d="M491.1 153.5 Q492.5 127.5 494.9 101.5" stroke-width="5.2"/>
+    <path d="M559.7 318.5 Q554.6 293.8 548.8 269.0" stroke-width="4.8"/>
+    <path d="M548.2 266.0 Q543.3 241.2 544.9 216.5" stroke-width="4.2"/>
+    <path d="M660.3 318.5 Q665.8 295.5 670.2 272.5" stroke-width="7.8"/>
+    <path d="M670.7 269.5 Q674.8 246.5 677.0 223.5" stroke-width="7.2"/>
+    <path d="M677.3 220.5 Q679.2 197.5 680.3 174.5" stroke-width="6.8"/>
+    <path d="M680.5 171.5 Q681.6 148.5 683.3 125.5" stroke-width="6.2"/>
+    <path d="M683.6 122.5 Q685.4 99.5 687.8 76.5" stroke-width="5.8"/>
+    <path d="M749.7 318.5 Q746.0 296.7 741.8 274.8" stroke-width="5.8"/>
+    <path d="M741.3 271.8 Q736.9 250.0 734.9 228.2" stroke-width="5.2"/>
+    <path d="M734.7 225.2 Q733.5 203.3 734.9 181.5" stroke-width="4.8"/>
+    <path d="M860.4 318.5 Q867.4 293.8 872.2 269.0" stroke-width="6.8"/>
+    <path d="M872.8 266.0 Q877.1 241.2 878.4 216.5" stroke-width="6.2"/>
+    <path d="M878.6 213.5 Q879.8 188.8 880.9 164.0" stroke-width="5.8"/>
+    <path d="M881.1 161.0 Q882.5 136.2 884.9 111.5" stroke-width="5.2"/>
+    <path d="M959.7 318.5 Q954.6 296.2 948.8 274.0" stroke-width="4.8"/>
+    <path d="M948.2 271.0 Q943.3 248.8 944.9 226.5" stroke-width="4.2"/>
+    <path d="M1060.3 318.5 Q1064.5 296.0 1067.6 273.5" stroke-width="7.8"/>
+    <path d="M1068.0 270.5 Q1070.9 248.0 1071.9 225.5" stroke-width="7.2"/>
+    <path d="M1072.0 222.5 Q1072.7 200.0 1072.6 177.5" stroke-width="6.8"/>
+    <path d="M1072.6 174.5 Q1072.5 152.0 1073.0 129.5" stroke-width="6.2"/>
+    <path d="M1073.1 126.5 Q1073.7 104.0 1074.9 81.5" stroke-width="5.8"/>
+    <path d="M1159.7 318.5 Q1156.0 299.2 1151.8 279.8" stroke-width="5.8"/>
+    <path d="M1151.2 276.8 Q1146.9 257.5 1144.9 238.2" stroke-width="5.2"/>
+    <path d="M1144.7 235.2 Q1143.5 215.8 1144.9 196.5" stroke-width="4.8"/>
+    <path d="M1260.4 318.5 Q1267.4 295.0 1272.2 271.5" stroke-width="6.8"/>
+    <path d="M1272.8 268.5 Q1277.1 245.0 1278.4 221.5" stroke-width="6.2"/>
+    <path d="M1278.6 218.5 Q1279.8 195.0 1280.9 171.5" stroke-width="5.8"/>
+    <path d="M1281.1 168.5 Q1282.5 145.0 1284.9 121.5" stroke-width="5.2"/>
+    <path d="M1349.7 318.5 Q1344.6 293.8 1338.8 269.0" stroke-width="4.8"/>
+    <path d="M1338.2 266.0 Q1333.3 241.2 1334.9 216.5" stroke-width="4.2"/>
+    <path d="M114.7 260.2 L128.9 262.3" stroke-width="1.6" opacity="0.8"/>
+    <path d="M120.7 202.1 L134.3 202.9" stroke-width="1.6" opacity="0.8"/>
+    <path d="M123.9 143.4 L136.7 144.1" stroke-width="1.6" opacity="0.8"/>
+    <path d="M186.1 271.0 L198.7 269.0" stroke-width="1.6" opacity="0.8"/>
+    <path d="M179.7 220.5 L191.7 219.5" stroke-width="1.6" opacity="0.8"/>
+    <path d="M300.5 266.0 L316.4 268.0" stroke-width="1.6" opacity="0.8"/>
+    <path d="M305.5 213.6 L320.7 214.4" stroke-width="1.6" opacity="0.8"/>
+    <path d="M307.2 160.9 L321.6 161.1" stroke-width="1.6" opacity="0.8"/>
+    <path d="M308.6 107.8 L322.2 108.2" stroke-width="1.6" opacity="0.8"/>
+    <path d="M366.8 277.7 L378.0 275.6" stroke-width="1.6" opacity="0.8"/>
+    <path d="M360.2 233.8 L371.1 232.8" stroke-width="1.6" opacity="0.8"/>
+    <path d="M475.4 263.8 L489.6 266.2" stroke-width="1.6" opacity="0.8"/>
+    <path d="M481.7 209.6 L495.3 210.4" stroke-width="1.6" opacity="0.8"/>
+    <path d="M484.6 154.7 L497.4 155.3" stroke-width="1.6" opacity="0.8"/>
+    <path d="M543.0 268.6 L554.0 266.4" stroke-width="1.6" opacity="0.8"/>
+    <path d="M662.6 269.6 L678.3 272.4" stroke-width="1.6" opacity="0.8"/>
+    <path d="M669.6 221.3 L684.7 222.7" stroke-width="1.6" opacity="0.8"/>
+    <path d="M673.2 172.6 L687.6 173.4" stroke-width="1.6" opacity="0.8"/>
+    <path d="M676.7 123.5 L690.2 124.5" stroke-width="1.6" opacity="0.8"/>
+    <path d="M735.2 274.5 L747.8 272.2" stroke-width="1.6" opacity="0.8"/>
+    <path d="M728.8 227.1 L740.8 226.2" stroke-width="1.6" opacity="0.8"/>
+    <path d="M865.4 266.2 L879.6 268.8" stroke-width="1.6" opacity="0.8"/>
+    <path d="M871.7 214.6 L885.3 215.4" stroke-width="1.6" opacity="0.8"/>
+    <path d="M874.6 162.1 L887.4 162.9" stroke-width="1.6" opacity="0.8"/>
+    <path d="M943.0 273.7 L954.0 271.3" stroke-width="1.6" opacity="0.8"/>
+    <path d="M1059.9 271.0 L1075.8 273.0" stroke-width="1.6" opacity="0.8"/>
+    <path d="M1064.3 223.7 L1079.5 224.3" stroke-width="1.6" opacity="0.8"/>
+    <path d="M1065.4 176.0 L1079.8 176.0" stroke-width="1.6" opacity="0.8"/>
+    <path d="M1066.2 127.8 L1079.8 128.2" stroke-width="1.6" opacity="0.8"/>
+    <path d="M1145.3 279.6 L1157.8 277.0" stroke-width="1.6" opacity="0.8"/>
+    <path d="M1138.8 237.2 L1150.8 236.2" stroke-width="1.6" opacity="0.8"/>
+    <path d="M1265.4 268.6 L1279.6 271.4" stroke-width="1.6" opacity="0.8"/>
+    <path d="M1271.7 219.6 L1285.3 220.4" stroke-width="1.6" opacity="0.8"/>
+    <path d="M1274.6 169.6 L1287.4 170.4" stroke-width="1.6" opacity="0.8"/>
+    <path d="M1333.0 268.6 L1344.0 266.4" stroke-width="1.6" opacity="0.8"/>
+  </g>
+  <g fill="#c8dfc4" stroke="none">
+    <use href="#leafB" transform="translate(127.5 202.5) rotate(-25) scale(0.75)"/>
+    <use href="#leafB" transform="translate(127.5 202.5) rotate(190) scale(0.7)"/>
+    <use href="#leafB" transform="translate(130.3 143.8) rotate(200) scale(0.7)"/>
+    <use href="#leafB" transform="translate(185.6 219.5) rotate(20) scale(0.65)"/>
+    <use href="#leafB" transform="translate(313.1 214.0) rotate(-30) scale(0.75)"/>
+    <use href="#leafB" transform="translate(313.1 214.0) rotate(160) scale(0.7)"/>
+    <use href="#leafB" transform="translate(314.7 134.5) rotate(210) scale(0.7)"/>
+    <use href="#leafB" transform="translate(365.6 232.9) rotate(190) scale(0.6)"/>
+    <use href="#leafB" transform="translate(488.5 210.0) rotate(20) scale(0.72)"/>
+    <use href="#leafB" transform="translate(488.5 210.0) rotate(175) scale(0.7)"/>
+    <use href="#leafB" transform="translate(491.0 155.0) rotate(-25) scale(0.68)"/>
+    <use href="#leafB" transform="translate(548.5 267.5) rotate(195) scale(0.6)"/>
+    <use href="#leafB" transform="translate(677.1 222.0) rotate(-30) scale(0.75)"/>
+    <use href="#leafB" transform="translate(677.1 222.0) rotate(160) scale(0.7)"/>
+    <use href="#leafB" transform="translate(681.7 148.5) rotate(205) scale(0.7)"/>
+    <use href="#leafB" transform="translate(734.8 226.2) rotate(15) scale(0.65)"/>
+    <use href="#leafB" transform="translate(734.8 226.2) rotate(185) scale(0.62)"/>
+    <use href="#leafB" transform="translate(878.5 215.0) rotate(-25) scale(0.72)"/>
+    <use href="#leafB" transform="translate(878.5 215.0) rotate(170) scale(0.7)"/>
+    <use href="#leafB" transform="translate(881.0 162.5) rotate(200) scale(0.68)"/>
+    <use href="#leafB" transform="translate(948.5 272.5) rotate(185) scale(0.6)"/>
+    <use href="#leafB" transform="translate(1071.9 224.0) rotate(-30) scale(0.75)"/>
+    <use href="#leafB" transform="translate(1071.9 224.0) rotate(160) scale(0.7)"/>
+    <use href="#leafB" transform="translate(1072.6 152.0) rotate(210) scale(0.7)"/>
+    <use href="#leafB" transform="translate(1144.8 236.2) rotate(20) scale(0.65)"/>
+    <use href="#leafB" transform="translate(1144.8 236.2) rotate(190) scale(0.62)"/>
+    <use href="#leafB" transform="translate(1278.5 220.0) rotate(-25) scale(0.72)"/>
+    <use href="#leafB" transform="translate(1278.5 220.0) rotate(170) scale(0.7)"/>
+    <use href="#leafB" transform="translate(1281.0 170.0) rotate(200) scale(0.68)"/>
+    <use href="#leafB" transform="translate(1338.5 267.5) rotate(185) scale(0.6)"/>
+  </g>
+</g>
+  </svg>
+
+  <svg class="bamboo-left" viewBox="0 0 160 900" preserveAspectRatio="xMinYMax slice"
+       xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <defs><path id="leafL" d="M0 0 C 10 -9, 34 -14, 56 -9 C 40 -1, 18 5, 0 0 Z"/></defs>
+<g opacity="0.18" stroke="#c8dfc4" stroke-linecap="round">
+  <g fill="none">
+    <path d="M119.9 897.5 Q117.1 825.0 113.8 752.5" stroke-width="7.8"/>
+    <path d="M113.6 747.5 Q110.0 675.0 106.0 602.5" stroke-width="7.2"/>
+    <path d="M105.7 597.5 Q101.6 525.0 99.0 452.5" stroke-width="6.8"/>
+    <path d="M98.8 447.5 Q96.4 375.0 96.9 302.5" stroke-width="6.2"/>
+    <path d="M96.9 297.5 Q97.7 225.0 99.9 152.5" stroke-width="5.8"/>
+    <path d="M142.2 897.5 Q145.4 846.2 148.2 795.0" stroke-width="4.9"/>
+    <path d="M148.5 790.0 Q151.3 738.8 153.3 687.5" stroke-width="4.8"/>
+    <path d="M153.5 682.5 Q155.3 631.2 156.2 580.0" stroke-width="4.7"/>
+    <path d="M156.3 575.0 Q157.0 523.8 157.0 472.5" stroke-width="4.6"/>
+    <path d="M157.0 467.5 Q156.9 416.2 156.4 365.0" stroke-width="4.4"/>
+    <path d="M156.4 360.0 Q155.9 308.8 155.4 257.5" stroke-width="4.3"/>
+    <path d="M155.3 252.5 Q154.9 201.2 154.5 150.0" stroke-width="4.2"/>
+    <path d="M154.5 145.0 Q154.2 93.8 154.0 42.5" stroke-width="4.1"/>
+    <path d="M105.3 750.4 L122.0 749.6" stroke-width="2.2" opacity="0.8"/>
+    <path d="M97.9 600.4 L113.8 599.6" stroke-width="2.2" opacity="0.8"/>
+    <path d="M91.4 450.3 L106.4 449.7" stroke-width="2.2" opacity="0.8"/>
+    <path d="M89.8 300.0 L104.0 300.0" stroke-width="2.2" opacity="0.8"/>
+    <path d="M142.2 792.2 L154.5 792.8" stroke-width="2.2" opacity="0.8"/>
+    <path d="M147.3 684.8 L159.4 685.2" stroke-width="2.2" opacity="0.8"/>
+    <path d="M150.3 577.4 L162.2 577.6" stroke-width="2.2" opacity="0.8"/>
+    <path d="M151.2 470.0 L162.8 470.0" stroke-width="2.2" opacity="0.8"/>
+    <path d="M150.7 362.6 L162.1 362.4" stroke-width="2.2" opacity="0.8"/>
+    <path d="M149.8 255.1 L161.0 254.9" stroke-width="2.2" opacity="0.8"/>
+    <path d="M149.0 147.5 L160.0 147.5" stroke-width="2.2" opacity="0.8"/>
+  </g>
+  <g fill="#c8dfc4" stroke="none">
+    <use href="#leafL" transform="translate(105.9 600.0) rotate(-30) scale(0.72)"/>
+    <use href="#leafL" transform="translate(105.9 600.0) rotate(200) scale(0.7)"/>
+    <use href="#leafL" transform="translate(98.9 450.0) rotate(20) scale(0.7)"/>
+    <use href="#leafL" transform="translate(98.9 450.0) rotate(160) scale(0.68)"/>
+    <use href="#leafL" transform="translate(96.9 300.0) rotate(-25) scale(0.65)"/>
+    <use href="#leafL" transform="translate(96.9 300.0) rotate(190) scale(0.66)"/>
+    <use href="#leafL" transform="translate(156.2 577.5) rotate(195) scale(0.62)"/>
+    <use href="#leafL" transform="translate(156.2 577.5) rotate(150) scale(0.6)"/>
+    <use href="#leafL" transform="translate(156.4 362.5) rotate(180) scale(0.62)"/>
+    <use href="#leafL" transform="translate(156.4 362.5) rotate(210) scale(0.6)"/>
+    <use href="#leafL" transform="translate(154.5 147.5) rotate(190) scale(0.58)"/>
+  </g>
+</g>
+<g opacity="0.25" stroke="#c8dfc4" stroke-linecap="round">
+  <g fill="none">
+    <path d="M22.3 897.5 Q27.9 843.8 33.1 790.0" stroke-width="16.7"/>
+    <path d="M33.6 785.0 Q38.8 731.2 42.8 677.5" stroke-width="16.1"/>
+    <path d="M43.2 672.5 Q47.1 618.8 49.7 565.0" stroke-width="15.4"/>
+    <path d="M50.0 560.0 Q52.5 506.2 53.9 452.5" stroke-width="14.8"/>
+    <path d="M54.1 447.5 Q55.5 393.8 56.3 340.0" stroke-width="14.2"/>
+    <path d="M56.4 335.0 Q57.2 281.2 57.9 227.5" stroke-width="13.6"/>
+    <path d="M58.0 222.5 Q58.8 168.8 59.8 115.0" stroke-width="12.9"/>
+    <path d="M59.9 110.0 Q60.9 56.2 61.9 2.5" stroke-width="12.3"/>
+    <path d="M61.8 897.5 Q56.7 840.0 52.2 782.5" stroke-width="12.8"/>
+    <path d="M51.8 777.5 Q47.4 720.0 44.4 662.5" stroke-width="12.2"/>
+    <path d="M44.2 657.5 Q41.4 600.0 40.1 542.5" stroke-width="11.8"/>
+    <path d="M40.0 537.5 Q38.8 480.0 38.5 422.5" stroke-width="11.2"/>
+    <path d="M38.5 417.5 Q38.2 360.0 38.1 302.5" stroke-width="10.8"/>
+    <path d="M38.0 297.5 Q37.9 240.0 37.4 182.5" stroke-width="10.2"/>
+    <path d="M37.3 177.5 Q36.8 120.0 36.0 62.5" stroke-width="9.8"/>
+    <path d="M88.1 897.5 Q91.9 835.7 95.2 773.9" stroke-width="9.8"/>
+    <path d="M95.4 768.9 Q98.7 707.1 100.7 645.4" stroke-width="9.4"/>
+    <path d="M100.9 640.4 Q102.8 578.6 103.5 516.8" stroke-width="8.9"/>
+    <path d="M103.6 511.8 Q104.2 450.0 104.1 388.2" stroke-width="8.5"/>
+    <path d="M104.1 383.2 Q104.0 321.4 103.7 259.6" stroke-width="8.1"/>
+    <path d="M103.7 254.6 Q103.5 192.9 103.6 131.1" stroke-width="7.6"/>
+    <path d="M103.6 126.1 Q103.7 64.3 104.0 2.5" stroke-width="7.2"/>
+    <path d="M17.5 786.0 L49.2 789.0" stroke-width="2.2" opacity="0.8"/>
+    <path d="M27.6 673.9 L58.3 676.1" stroke-width="2.2" opacity="0.8"/>
+    <path d="M35.0 561.8 L64.7 563.2" stroke-width="2.2" opacity="0.8"/>
+    <path d="M39.7 449.6 L68.3 450.4" stroke-width="2.2" opacity="0.8"/>
+    <path d="M42.5 337.3 L70.1 337.7" stroke-width="2.2" opacity="0.8"/>
+    <path d="M44.7 224.8 L71.2 225.2" stroke-width="2.2" opacity="0.8"/>
+    <path d="M47.1 112.3 L72.6 112.7" stroke-width="2.2" opacity="0.8"/>
+    <path d="M39.4 781.0 L64.6 779.0" stroke-width="2.2" opacity="0.8"/>
+    <path d="M32.1 660.6 L56.5 659.4" stroke-width="2.2" opacity="0.8"/>
+    <path d="M28.3 540.3 L51.8 539.7" stroke-width="2.2" opacity="0.8"/>
+    <path d="M27.1 420.1 L49.8 419.9" stroke-width="2.2" opacity="0.8"/>
+    <path d="M27.1 300.0 L49.0 300.0" stroke-width="2.2" opacity="0.8"/>
+    <path d="M26.8 180.1 L47.8 179.9" stroke-width="2.2" opacity="0.8"/>
+    <path d="M85.2 770.9 L105.4 772.0" stroke-width="2.2" opacity="0.8"/>
+    <path d="M91.0 642.5 L110.5 643.2" stroke-width="2.2" opacity="0.8"/>
+    <path d="M94.1 514.2 L112.9 514.4" stroke-width="2.2" opacity="0.8"/>
+    <path d="M95.0 385.7 L113.1 385.7" stroke-width="2.2" opacity="0.8"/>
+    <path d="M95.1 257.2 L112.4 257.1" stroke-width="2.2" opacity="0.8"/>
+    <path d="M95.3 128.6 L111.9 128.6" stroke-width="2.2" opacity="0.8"/>
+  </g>
+  <g fill="#c8dfc4" stroke="none">
+    <use href="#leafL" transform="translate(33.4 787.5) rotate(-30) scale(0.85)"/>
+    <use href="#leafL" transform="translate(33.4 787.5) rotate(195) scale(0.8)"/>
+    <use href="#leafL" transform="translate(43.0 675.0) rotate(18) scale(0.8)"/>
+    <use href="#leafL" transform="translate(43.0 675.0) rotate(162) scale(0.85)"/>
+    <use href="#leafL" transform="translate(49.9 562.5) rotate(-40) scale(0.8)"/>
+    <use href="#leafL" transform="translate(49.9 562.5) rotate(208) scale(0.75)"/>
+    <use href="#leafL" transform="translate(54.0 450.0) rotate(25) scale(0.85)"/>
+    <use href="#leafL" transform="translate(54.0 450.0) rotate(148) scale(0.8)"/>
+    <use href="#leafL" transform="translate(56.3 337.5) rotate(-18) scale(0.8)"/>
+    <use href="#leafL" transform="translate(56.3 337.5) rotate(188) scale(0.78)"/>
+    <use href="#leafL" transform="translate(58.0 225.0) rotate(38) scale(0.75)"/>
+    <use href="#leafL" transform="translate(58.0 225.0) rotate(158) scale(0.8)"/>
+    <use href="#leafL" transform="translate(59.8 112.5) rotate(-36) scale(0.72)"/>
+    <use href="#leafL" transform="translate(59.8 112.5) rotate(200) scale(0.74)"/>
+    <use href="#leafL" transform="translate(52.0 779.9) rotate(20) scale(0.8)"/>
+    <use href="#leafL" transform="translate(52.0 779.9) rotate(160) scale(0.78)"/>
+    <use href="#leafL" transform="translate(44.3 659.8) rotate(-28) scale(0.82)"/>
+    <use href="#leafL" transform="translate(44.3 659.8) rotate(198) scale(0.78)"/>
+    <use href="#leafL" transform="translate(40.0 539.6) rotate(12) scale(0.78)"/>
+    <use href="#leafL" transform="translate(40.0 539.6) rotate(172) scale(0.8)"/>
+    <use href="#leafL" transform="translate(38.5 420.4) rotate(-22) scale(0.8)"/>
+    <use href="#leafL" transform="translate(38.5 420.4) rotate(150) scale(0.76)"/>
+    <use href="#leafL" transform="translate(38.0 300.2) rotate(30) scale(0.74)"/>
+    <use href="#leafL" transform="translate(38.0 300.2) rotate(188) scale(0.76)"/>
+    <use href="#leafL" transform="translate(37.3 180.1) rotate(-30) scale(0.72)"/>
+    <use href="#leafL" transform="translate(95.3 771.3) rotate(190) scale(0.75)"/>
+    <use href="#leafL" transform="translate(95.3 771.3) rotate(120) scale(0.7)"/>
+    <use href="#leafL" transform="translate(100.8 642.6) rotate(205) scale(0.75)"/>
+    <use href="#leafL" transform="translate(100.8 642.6) rotate(95) scale(0.68)"/>
+    <use href="#leafL" transform="translate(103.5 513.9) rotate(165) scale(0.72)"/>
+    <use href="#leafL" transform="translate(103.5 513.9) rotate(110) scale(0.7)"/>
+    <use href="#leafL" transform="translate(104.1 386.1) rotate(185) scale(0.72)"/>
+    <use href="#leafL" transform="translate(104.1 386.1) rotate(130) scale(0.68)"/>
+    <use href="#leafL" transform="translate(103.7 257.4) rotate(200) scale(0.7)"/>
+  </g>
+</g>
+  </svg>
+
+  <svg class="bamboo-right" viewBox="0 0 160 900" preserveAspectRatio="xMaxYMax slice"
+       xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <defs><path id="leafR" d="M0 0 C 10 -9, 34 -14, 56 -9 C 40 -1, 18 5, 0 0 Z"/></defs>
+<g transform="translate(160 0) scale(-1 1)">
+<g opacity="0.18" stroke="#c8dfc4" stroke-linecap="round">
+  <g fill="none">
+    <path d="M119.9 897.5 Q117.1 825.0 113.8 752.5" stroke-width="7.8"/>
+    <path d="M113.6 747.5 Q110.0 675.0 106.0 602.5" stroke-width="7.2"/>
+    <path d="M105.7 597.5 Q101.6 525.0 99.0 452.5" stroke-width="6.8"/>
+    <path d="M98.8 447.5 Q96.4 375.0 96.9 302.5" stroke-width="6.2"/>
+    <path d="M96.9 297.5 Q97.7 225.0 99.9 152.5" stroke-width="5.8"/>
+    <path d="M142.2 897.5 Q145.4 846.2 148.2 795.0" stroke-width="4.9"/>
+    <path d="M148.5 790.0 Q151.3 738.8 153.3 687.5" stroke-width="4.8"/>
+    <path d="M153.5 682.5 Q155.3 631.2 156.2 580.0" stroke-width="4.7"/>
+    <path d="M156.3 575.0 Q157.0 523.8 157.0 472.5" stroke-width="4.6"/>
+    <path d="M157.0 467.5 Q156.9 416.2 156.4 365.0" stroke-width="4.4"/>
+    <path d="M156.4 360.0 Q155.9 308.8 155.4 257.5" stroke-width="4.3"/>
+    <path d="M155.3 252.5 Q154.9 201.2 154.5 150.0" stroke-width="4.2"/>
+    <path d="M154.5 145.0 Q154.2 93.8 154.0 42.5" stroke-width="4.1"/>
+    <path d="M105.3 750.4 L122.0 749.6" stroke-width="2.2" opacity="0.8"/>
+    <path d="M97.9 600.4 L113.8 599.6" stroke-width="2.2" opacity="0.8"/>
+    <path d="M91.4 450.3 L106.4 449.7" stroke-width="2.2" opacity="0.8"/>
+    <path d="M89.8 300.0 L104.0 300.0" stroke-width="2.2" opacity="0.8"/>
+    <path d="M142.2 792.2 L154.5 792.8" stroke-width="2.2" opacity="0.8"/>
+    <path d="M147.3 684.8 L159.4 685.2" stroke-width="2.2" opacity="0.8"/>
+    <path d="M150.3 577.4 L162.2 577.6" stroke-width="2.2" opacity="0.8"/>
+    <path d="M151.2 470.0 L162.8 470.0" stroke-width="2.2" opacity="0.8"/>
+    <path d="M150.7 362.6 L162.1 362.4" stroke-width="2.2" opacity="0.8"/>
+    <path d="M149.8 255.1 L161.0 254.9" stroke-width="2.2" opacity="0.8"/>
+    <path d="M149.0 147.5 L160.0 147.5" stroke-width="2.2" opacity="0.8"/>
+  </g>
+  <g fill="#c8dfc4" stroke="none">
+    <use href="#leafR" transform="translate(105.9 600.0) rotate(-30) scale(0.72)"/>
+    <use href="#leafR" transform="translate(105.9 600.0) rotate(200) scale(0.7)"/>
+    <use href="#leafR" transform="translate(98.9 450.0) rotate(20) scale(0.7)"/>
+    <use href="#leafR" transform="translate(98.9 450.0) rotate(160) scale(0.68)"/>
+    <use href="#leafR" transform="translate(96.9 300.0) rotate(-25) scale(0.65)"/>
+    <use href="#leafR" transform="translate(96.9 300.0) rotate(190) scale(0.66)"/>
+    <use href="#leafR" transform="translate(156.2 577.5) rotate(195) scale(0.62)"/>
+    <use href="#leafR" transform="translate(156.2 577.5) rotate(150) scale(0.6)"/>
+    <use href="#leafR" transform="translate(156.4 362.5) rotate(180) scale(0.62)"/>
+    <use href="#leafR" transform="translate(156.4 362.5) rotate(210) scale(0.6)"/>
+    <use href="#leafR" transform="translate(154.5 147.5) rotate(190) scale(0.58)"/>
+  </g>
+</g>
+<g opacity="0.25" stroke="#c8dfc4" stroke-linecap="round">
+  <g fill="none">
+    <path d="M22.3 897.5 Q27.9 843.8 33.1 790.0" stroke-width="16.7"/>
+    <path d="M33.6 785.0 Q38.8 731.2 42.8 677.5" stroke-width="16.1"/>
+    <path d="M43.2 672.5 Q47.1 618.8 49.7 565.0" stroke-width="15.4"/>
+    <path d="M50.0 560.0 Q52.5 506.2 53.9 452.5" stroke-width="14.8"/>
+    <path d="M54.1 447.5 Q55.5 393.8 56.3 340.0" stroke-width="14.2"/>
+    <path d="M56.4 335.0 Q57.2 281.2 57.9 227.5" stroke-width="13.6"/>
+    <path d="M58.0 222.5 Q58.8 168.8 59.8 115.0" stroke-width="12.9"/>
+    <path d="M59.9 110.0 Q60.9 56.2 61.9 2.5" stroke-width="12.3"/>
+    <path d="M61.8 897.5 Q56.7 840.0 52.2 782.5" stroke-width="12.8"/>
+    <path d="M51.8 777.5 Q47.4 720.0 44.4 662.5" stroke-width="12.2"/>
+    <path d="M44.2 657.5 Q41.4 600.0 40.1 542.5" stroke-width="11.8"/>
+    <path d="M40.0 537.5 Q38.8 480.0 38.5 422.5" stroke-width="11.2"/>
+    <path d="M38.5 417.5 Q38.2 360.0 38.1 302.5" stroke-width="10.8"/>
+    <path d="M38.0 297.5 Q37.9 240.0 37.4 182.5" stroke-width="10.2"/>
+    <path d="M37.3 177.5 Q36.8 120.0 36.0 62.5" stroke-width="9.8"/>
+    <path d="M88.1 897.5 Q91.9 835.7 95.2 773.9" stroke-width="9.8"/>
+    <path d="M95.4 768.9 Q98.7 707.1 100.7 645.4" stroke-width="9.4"/>
+    <path d="M100.9 640.4 Q102.8 578.6 103.5 516.8" stroke-width="8.9"/>
+    <path d="M103.6 511.8 Q104.2 450.0 104.1 388.2" stroke-width="8.5"/>
+    <path d="M104.1 383.2 Q104.0 321.4 103.7 259.6" stroke-width="8.1"/>
+    <path d="M103.7 254.6 Q103.5 192.9 103.6 131.1" stroke-width="7.6"/>
+    <path d="M103.6 126.1 Q103.7 64.3 104.0 2.5" stroke-width="7.2"/>
+    <path d="M17.5 786.0 L49.2 789.0" stroke-width="2.2" opacity="0.8"/>
+    <path d="M27.6 673.9 L58.3 676.1" stroke-width="2.2" opacity="0.8"/>
+    <path d="M35.0 561.8 L64.7 563.2" stroke-width="2.2" opacity="0.8"/>
+    <path d="M39.7 449.6 L68.3 450.4" stroke-width="2.2" opacity="0.8"/>
+    <path d="M42.5 337.3 L70.1 337.7" stroke-width="2.2" opacity="0.8"/>
+    <path d="M44.7 224.8 L71.2 225.2" stroke-width="2.2" opacity="0.8"/>
+    <path d="M47.1 112.3 L72.6 112.7" stroke-width="2.2" opacity="0.8"/>
+    <path d="M39.4 781.0 L64.6 779.0" stroke-width="2.2" opacity="0.8"/>
+    <path d="M32.1 660.6 L56.5 659.4" stroke-width="2.2" opacity="0.8"/>
+    <path d="M28.3 540.3 L51.8 539.7" stroke-width="2.2" opacity="0.8"/>
+    <path d="M27.1 420.1 L49.8 419.9" stroke-width="2.2" opacity="0.8"/>
+    <path d="M27.1 300.0 L49.0 300.0" stroke-width="2.2" opacity="0.8"/>
+    <path d="M26.8 180.1 L47.8 179.9" stroke-width="2.2" opacity="0.8"/>
+    <path d="M85.2 770.9 L105.4 772.0" stroke-width="2.2" opacity="0.8"/>
+    <path d="M91.0 642.5 L110.5 643.2" stroke-width="2.2" opacity="0.8"/>
+    <path d="M94.1 514.2 L112.9 514.4" stroke-width="2.2" opacity="0.8"/>
+    <path d="M95.0 385.7 L113.1 385.7" stroke-width="2.2" opacity="0.8"/>
+    <path d="M95.1 257.2 L112.4 257.1" stroke-width="2.2" opacity="0.8"/>
+    <path d="M95.3 128.6 L111.9 128.6" stroke-width="2.2" opacity="0.8"/>
+  </g>
+  <g fill="#c8dfc4" stroke="none">
+    <use href="#leafR" transform="translate(33.4 787.5) rotate(-30) scale(0.85)"/>
+    <use href="#leafR" transform="translate(33.4 787.5) rotate(195) scale(0.8)"/>
+    <use href="#leafR" transform="translate(43.0 675.0) rotate(18) scale(0.8)"/>
+    <use href="#leafR" transform="translate(43.0 675.0) rotate(162) scale(0.85)"/>
+    <use href="#leafR" transform="translate(49.9 562.5) rotate(-40) scale(0.8)"/>
+    <use href="#leafR" transform="translate(49.9 562.5) rotate(208) scale(0.75)"/>
+    <use href="#leafR" transform="translate(54.0 450.0) rotate(25) scale(0.85)"/>
+    <use href="#leafR" transform="translate(54.0 450.0) rotate(148) scale(0.8)"/>
+    <use href="#leafR" transform="translate(56.3 337.5) rotate(-18) scale(0.8)"/>
+    <use href="#leafR" transform="translate(56.3 337.5) rotate(188) scale(0.78)"/>
+    <use href="#leafR" transform="translate(58.0 225.0) rotate(38) scale(0.75)"/>
+    <use href="#leafR" transform="translate(58.0 225.0) rotate(158) scale(0.8)"/>
+    <use href="#leafR" transform="translate(59.8 112.5) rotate(-36) scale(0.72)"/>
+    <use href="#leafR" transform="translate(59.8 112.5) rotate(200) scale(0.74)"/>
+    <use href="#leafR" transform="translate(52.0 779.9) rotate(20) scale(0.8)"/>
+    <use href="#leafR" transform="translate(52.0 779.9) rotate(160) scale(0.78)"/>
+    <use href="#leafR" transform="translate(44.3 659.8) rotate(-28) scale(0.82)"/>
+    <use href="#leafR" transform="translate(44.3 659.8) rotate(198) scale(0.78)"/>
+    <use href="#leafR" transform="translate(40.0 539.6) rotate(12) scale(0.78)"/>
+    <use href="#leafR" transform="translate(40.0 539.6) rotate(172) scale(0.8)"/>
+    <use href="#leafR" transform="translate(38.5 420.4) rotate(-22) scale(0.8)"/>
+    <use href="#leafR" transform="translate(38.5 420.4) rotate(150) scale(0.76)"/>
+    <use href="#leafR" transform="translate(38.0 300.2) rotate(30) scale(0.74)"/>
+    <use href="#leafR" transform="translate(38.0 300.2) rotate(188) scale(0.76)"/>
+    <use href="#leafR" transform="translate(37.3 180.1) rotate(-30) scale(0.72)"/>
+    <use href="#leafR" transform="translate(95.3 771.3) rotate(190) scale(0.75)"/>
+    <use href="#leafR" transform="translate(95.3 771.3) rotate(120) scale(0.7)"/>
+    <use href="#leafR" transform="translate(100.8 642.6) rotate(205) scale(0.75)"/>
+    <use href="#leafR" transform="translate(100.8 642.6) rotate(95) scale(0.68)"/>
+    <use href="#leafR" transform="translate(103.5 513.9) rotate(165) scale(0.72)"/>
+    <use href="#leafR" transform="translate(103.5 513.9) rotate(110) scale(0.7)"/>
+    <use href="#leafR" transform="translate(104.1 386.1) rotate(185) scale(0.72)"/>
+    <use href="#leafR" transform="translate(104.1 386.1) rotate(130) scale(0.68)"/>
+    <use href="#leafR" transform="translate(103.7 257.4) rotate(200) scale(0.7)"/>
+  </g>
+</g>
+</g>
+  </svg>
+</div>
+
+<!-- 背景层 3：晨雾遮罩（让竹林有前后层次） -->
+<div class="bg-mist" aria-hidden="true"></div>
+
+<!-- 背景层 4：飘动的竹叶（JS 生成，减少动效时隐藏） -->
+<div class="bg-floating" id="floating-leaves" aria-hidden="true"></div>
+
+<!-- 背景层 5：整只熊猫像素精灵（zoo-sprites, CC0；本地 assets/panda/） -->
+<img id="panda" src="assets/panda/idle.png" alt="" aria-hidden="true"
+     width="96" height="96" decoding="async" draggable="false">
+
+<div class="page">
+  <header class="site-header">
+    <h1 class="site-name" id="site-name">mmmy0v0</h1>
+    <p class="site-tagline" id="site-tagline">写代码，读论文，记笔记。</p>
+    <nav class="anchors" aria-label="页面内导航">
+      <a href="#projects">Projects</a><span class="sep">·</span><a href="#notes">Paper Notes</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="projects">
+      <h2 class="section-title">Projects</h2>
+      <ul class="cards" id="projects-list"></ul>
+    </section>
+
+    <section id="notes">
+      <h2 class="section-title">Paper Reading Notes</h2>
+      <ul class="cards" id="notes-list"></ul>
+    </section>
+  </main>
+</div>
+
+<footer class="site-footer">
+  <div><a id="footer-github" href="https://github.com/mmmy0v0" target="_blank" rel="noopener">GitHub</a></div>
+  <div class="meta">最后更新：<span id="footer-updated">2026-12-27</span></div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+     个人信息：唯一需要手动修改的地方
+     - name / tagline：改成你的真实名字与一句话定位语
+     - github：已填当前仓库对应的 GitHub 主页
+     - updated：页面内容更新后改日期
+     ============================================================ */
+  const SITE = {
+    name: 'mmmy0v0',                       // ← 改成你的真实姓名/昵称（当前用 GitHub 用户名）
+    tagline: '写代码，读论文，记笔记。',    // ← 改成你的一句话定位语
+    github: 'https://github.com/mmmy0v0',  // ← 你的 GitHub 主页（已填真实地址）
+    updated: '2026-12-27'                  // ← 页面最后更新日期
+  };
+
+  /* ============================================================
+     仓库内容自动扫描配置
+     - 页面会实时读取这个仓库 main 分支的目录树：
+       projects/ 和 paper-reading-notes/
+     - 往这两个文件夹里新增文件/目录后，刷新页面即可自动出现；
+       如果网络不可用或 API 限流，会退回下面的真实兜底清单。
+     ============================================================ */
+  const REPO = {
+    owner: 'mmmy0v0',                 // GitHub 用户名
+    name: 'mmmy0v0.github.io',        // 仓库名
+    branch: 'main'                    // 分支名
+  };
+
+  /* ============================================================
+     离线兜底清单（由当前仓库里的真实文件生成，不是示例占位）
+     - 正常联网时，项目/论文条目会自动从 GitHub 仓库扫描刷新；
+     - 只有扫描失败时才显示这里的内容；
+     - 想给某条内容补充标题/简介/标签，也可以在这里按同样格式加一项。
+     ============================================================ */
+  const FALLBACK_PROJECTS = [
+    {
+      dir: 'network-scan-situational-awareness',
+      entry: '使用说明.md',
+      title: '网络扫描监测与态势感知系统',
+      desc: 'Flask 后端 + 大屏前端 + 多协议扫描探针的网络扫描监测与态势感知系统。',
+      tags: ['Python', 'Flask', '网络扫描']
+    },
+    {
+      dir: 'zero-trust-secure-file-transfer',
+      entry: 'README.md',
+      title: 'ZeroTrustFileShare',
+      desc: '基于零信任架构的安全文件传输与共享系统整合版。',
+      tags: ['Python', 'Flask', '零信任']
+    }
+  ];
+
+  const FALLBACK_NOTES = [
+    {
+      path: 'paper-reading-notes/2023-Kirchenbauer-LLM-Watermark.md',
+      title: 'A Watermark for Large Language Models (2023)',
+      summary: '在生成时用绿名单轻微调节采样概率嵌入水印，检测端无需模型参数即可做统计检验。',
+      paper: 'https://proceedings.mlr.press/v202/kirchenbauer23a/kirchenbauer23a.pdf'
+    },
+    {
+      path: 'paper-reading-notes/2023-Greshake-IndirectPromptInjection.md',
+      title: "Not What You've Signed Up For: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection (2023)",
+      summary: '提出间接提示注入（IPI），把攻击面从用户输入扩展到模型读取的外部数据，并给出威胁分类与验证。',
+      paper: 'https://arxiv.org/abs/2302.12173'
+    },
+    {
+      path: 'paper-reading-notes/2017-du-deeplog.md',
+      title: 'DeepLog: Anomaly Detection and Diagnosis from System Logs through Deep Learning (2017)',
+      summary: '把日志键序列当作受程序逻辑约束的语言，用 LSTM 预测下一个日志键，并结合参数与工作流实现在线异常检测和诊断。',
+      paper: 'https://dl.acm.org/doi/pdf/10.1145/3133956.3134015'
+    },
+    {
+      path: 'paper-reading-notes/2015-Goodfellow-FGSM.md',
+      title: 'Explaining and Harnessing Adversarial Examples (2015)',
+      summary: '把对抗脆弱性解释为高维输入上的线性行为，提出一次反向传播即可生成对抗样本的 FGSM，并展示对抗训练的效果。',
+      paper: 'https://arxiv.org/pdf/1412.6572'
+    }
+  ];
+
+  /* 备注：原来的 PROJECTS / NOTES 示例占位条目已经移除；
+     现在不再需要手动维护项目/论文列表。 */
+
+  /* ---------- 小工具 ---------- */
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function encodePath(p) {
+    return p.split('/').map(function (seg) { return encodeURIComponent(seg); }).join('/');
+  }
+
+  function projectHref(dir, entry) {
+    const base = './projects/' + encodePath(dir) + '/';
+    if (entry && entry.toLowerCase() === 'readme.md') return base;
+    if (entry) return base + encodeURIComponent(entry);
+    return base;
+  }
+
+  function noteHref(path) {
+    return './' + encodePath(path);
+  }
+
+  function prettify(name) {
+    return String(name || '')
+      .replace(/[-_]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+  }
+
+  const EXT_LABELS = {
+    py: 'Python', html: 'HTML', js: 'JavaScript', ts: 'TypeScript', jsx: 'React', tsx: 'React',
+    css: 'CSS', bat: 'Batch', sh: 'Shell', json: 'JSON', sql: 'SQL', java: 'Java', go: 'Go',
+    rs: 'Rust', c: 'C', cpp: 'C++', md: 'Markdown', txt: 'Text', yml: 'YAML', yaml: 'YAML',
+    vue: 'Vue', png: 'Image', jpg: 'Image', gif: 'Image'
+  };
+
+  function deriveTags(files) {
+    const counts = {};
+    (files || []).forEach(function (path) {
+      const base = path.split('/').pop() || '';
+      const dot = base.lastIndexOf('.');
+      if (dot <= 0) return;
+      const ext = base.slice(dot + 1).toLowerCase();
+      const label = EXT_LABELS[ext];
+      if (!label) return;
+      counts[label] = (counts[label] || 0) + 1;
+    });
+    return Object.keys(counts)
+      .sort(function (a, b) { return counts[b] - counts[a]; })
+      .slice(0, 3);
+  }
+
+  function pickProjectEntry(rootFiles) {
+    const files = (rootFiles || []).slice();
+    const lower = function (s) { return s.toLowerCase(); };
+    let hit = files.find(function (f) { return lower(f) === 'readme.md'; });
+    if (hit) return hit;
+    hit = files.find(function (f) { return lower(f) === 'index.md'; });
+    if (hit) return hit;
+    const mds = files
+      .filter(function (f) { return /\.md$/i.test(f); })
+      .sort(function (a, b) { return a.length - b.length || a.localeCompare(b); });
+    if (mds.length) return mds[0];
+    hit = files.find(function (f) { return lower(f) === 'index.html'; });
+    return hit || null;
+  }
+
+  function deriveNoteTitle(path) {
+    const name = path.split('/').pop().replace(/\.md$/i, '');
+    return prettify(name);
+  }
+
+  /* ---------- 从 README / Markdown 里提取标题、摘要、论文链接 ---------- */
+  function stripFrontMatter(text) {
+    return String(text || '')
+      .replace(/^\uFEFF/, '')
+      .replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, '');
+  }
+
+  function cleanInline(s) {
+    return String(s || '')
+      .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+      .replace(/[*_`]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function clip(s, max) {
+    s = String(s || '');
+    return s.length > max ? s.slice(0, max - 1) + '…' : s;
+  }
+
+  function extractTitle(text, fallback) {
+    let m = text.match(/^#\s+(.+?)\s*#*\s*$/m);
+    if (!m) m = text.match(/^\s*[-*]?\s*\*\*标题\*\*\s*[：:]\s*(.+?)\s*$/m);
+    if (!m) m = text.match(/^\s*[-*]?\s*标题\s*[：:]\s*(.+?)\s*$/m);
+    return m ? cleanInline(m[1]) : fallback;
+  }
+
+  function withYear(title, path) {
+    const m = path.match(/(?:^|\/)(\d{4})-/);
+    if (m && title && title.indexOf(m[1]) < 0) return title + ' (' + m[1] + ')';
+    return title;
+  }
+
+  function isSkippableLine(t) {
+    return /^(\||>|[-*+]\s|\d+\.\s|!\[|<\/?[a-zA-Z]|\$\$|---+$)/.test(t) ||
+      /^```/.test(t);
+  }
+
+  function proseBlocks(lines, start, stopAtHeading) {
+    const blocks = [];
+    let cur = [];
+    let inFence = false;
+    for (let i = start || 0; i < lines.length; i++) {
+      const t = lines[i].trim();
+      if (/^```/.test(t)) {
+        inFence = !inFence;
+        if (cur.length) { blocks.push(cur.join(' ')); cur = []; }
+        continue;
+      }
+      if (inFence) continue;
+      if (/^#{1,6}\s/.test(t)) {
+        if (cur.length) { blocks.push(cur.join(' ')); cur = []; }
+        if (stopAtHeading) break;
+        continue;
+      }
+      if (!t) {
+        if (cur.length) { blocks.push(cur.join(' ')); cur = []; }
+        continue;
+      }
+      if (isSkippableLine(t)) {
+        if (cur.length) { blocks.push(cur.join(' ')); cur = []; }
+        continue;
+      }
+      cur.push(t);
+    }
+    if (cur.length) blocks.push(cur.join(' '));
+    return blocks.filter(function (b) { return b && b.trim(); });
+  }
+
+  function extractPaperUrl(text) {
+    const urls = String(text || '').match(/https?:\/\/[^\s)\]>"']+/g) || [];
+    const hosts = ['arxiv.org', 'doi.org', 'proceedings.mlr.press', 'dl.acm.org',
+      'openreview.net', 'aclweb.org', 'ieeexplore.ieee.org', 'link.springer.com',
+      'sciencedirect.com', 'papers.nips.cc', 'openaccess.thecvf.com', 'nature.com',
+      'science.org'];
+    for (let i = 0; i < urls.length; i++) {
+      for (let j = 0; j < hosts.length; j++) {
+        if (urls[i].indexOf(hosts[j]) >= 0) {
+          return urls[i].replace(/[.,;]+$/, '');
+        }
+      }
+    }
+    return '';
+  }
+
+  function rawUrl(path) {
+    return 'https://raw.githubusercontent.com/' + encodeURIComponent(REPO.owner) + '/' +
+      encodeURIComponent(REPO.name) + '/' + encodeURIComponent(REPO.branch) + '/' + encodePath(path);
+  }
+
+  async function enrichProject(p) {
+    const meta = projectMeta[p.dir];
+    const needTitle = !meta || !meta.title;
+    const needDesc = !meta || !meta.desc;
+    if ((!needTitle && !needDesc) || !p.entry || !/\.md$/i.test(p.entry)) return;
+    try {
+      const res = await fetch(rawUrl('projects/' + p.dir + '/' + p.entry));
+      if (!res.ok) return;
+      const text = stripFrontMatter(await res.text());
+      const lines = text.split(/\r?\n/);
+      if (needTitle) {
+        const title = extractTitle(text, '');
+        if (title) p.title = title;
+      }
+      if (needDesc) {
+        const blocks = proseBlocks(lines, 0, false);
+        if (blocks[0]) p.desc = clip(blocks[0], 110);
+      }
+    } catch (e) {}
+  }
+
+  async function enrichNote(n) {
+    const meta = noteMeta[n.path];
+    const needTitle = !meta || !meta.title;
+    const needSummary = !meta || !meta.summary;
+    const needPaper = !meta || !meta.paper;
+    if (!needTitle && !needSummary && !needPaper) return;
+    try {
+      const res = await fetch(rawUrl(n.path));
+      if (!res.ok) return;
+      const text = stripFrontMatter(await res.text());
+      const lines = text.split(/\r?\n/);
+      if (needTitle) {
+        const title = extractTitle(text, '');
+        if (title) n.title = withYear(title, n.path);
+      }
+      if (needSummary) {
+        let idx = -1;
+        for (let i = 0; i < lines.length; i++) {
+          if (/^#{2,6}\s+.*(核心思路|核心贡献|核心观点)/.test(lines[i].trim())) {
+            idx = i;
+            break;
+          }
+        }
+        let summary = '';
+        if (idx >= 0) summary = proseBlocks(lines, idx + 1, true)[0] || '';
+        if (!summary) summary = proseBlocks(lines, 0, false)[0] || '';
+        if (summary) n.summary = clip(summary, 120);
+      }
+      if (needPaper) {
+        const paper = extractPaperUrl(text);
+        if (paper) n.paper = paper;
+      }
+    } catch (e) {}
+  }
+
+  /* ---------- 渲染 ---------- */
+  function renderProjects(projects) {
+    const list = document.getElementById('projects-list');
+    if (!projects || !projects.length) {
+      list.innerHTML = '<li class="empty">暂无项目</li>';
+      return;
+    }
+    list.innerHTML = projects.map(function (p) {
+      const href = projectHref(p.dir, p.entry);
+      return (
+        '<li class="card">' +
+          '<div class="card-head">' +
+            '<h3 class="card-title"><a href="' + esc(href) + '">' + esc(p.title) + '</a></h3>' +
+            '<a class="card-link" href="' + esc(href) + '">↗</a>' +
+          '</div>' +
+          (p.desc ? '<p class="card-desc">' + esc(p.desc) + '</p>' : '') +
+          (p.tags && p.tags.length
+            ? '<ul class="tags">' + p.tags.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>'
+            : '') +
+        '</li>'
+      );
+    }).join('');
+  }
+
+  function renderNotes(notes) {
+    const list = document.getElementById('notes-list');
+    if (!notes || !notes.length) {
+      list.innerHTML = '<li class="empty">暂无论文笔记</li>';
+      return;
+    }
+    list.innerHTML = notes.map(function (n) {
+      const href = noteHref(n.path);
+      return (
+        '<li class="card">' +
+          '<h3 class="card-title"><a href="' + esc(href) + '">' + esc(n.title) + '</a></h3>' +
+          (n.summary ? '<p class="card-desc">' + esc(n.summary) + '</p>' : '') +
+          '<div class="note-links">' +
+            '<a href="' + esc(href) + '">笔记 ↗</a>' +
+            (n.paper ? '<span class="sep">·</span><a href="' + esc(n.paper) + '" target="_blank" rel="noopener">原文 ↗</a>' : '') +
+          '</div>' +
+        '</li>'
+      );
+    }).join('');
+  }
+
+  /* ---------- 从 GitHub 仓库实时扫描真实文件 ---------- */
+  const projectMeta = {};
+  FALLBACK_PROJECTS.forEach(function (p) { projectMeta[p.dir] = p; });
+  const noteMeta = {};
+  FALLBACK_NOTES.forEach(function (n) { noteMeta[n.path] = n; });
+
+  function buildContentFromTree(paths) {
+    // 收集 projects/<目录>/... 下的所有文件，以及每个项目根目录的文件
+    const dirs = {};
+    const notePaths = [];
+    paths.forEach(function (path) {
+      if (path.indexOf('projects/') === 0) {
+        const rest = path.slice('projects/'.length);
+        const slash = rest.indexOf('/');
+        if (slash < 1) return;
+        const dir = rest.slice(0, slash);
+        const sub = rest.slice(slash + 1);
+        if (!dirs[dir]) dirs[dir] = { rootFiles: [], allFiles: [] };
+        dirs[dir].allFiles.push(sub);
+        if (sub.indexOf('/') < 0) dirs[dir].rootFiles.push(sub);
+      } else if (path.indexOf('paper-reading-notes/') === 0 && /\.md$/i.test(path)) {
+        notePaths.push(path);
+      }
+    });
+
+    const projects = Object.keys(dirs)
+      .sort(function (a, b) { return a.localeCompare(b); })
+      .map(function (dir) {
+        const info = dirs[dir];
+        const entry = pickProjectEntry(info.rootFiles);
+        const meta = projectMeta[dir] || {};
+        return {
+          dir: dir,
+          entry: entry,
+          title: meta.title || prettify(dir),
+          desc: meta.desc || (entry ? '入口：' + entry : '项目目录：projects/' + dir + '/'),
+          tags: meta.tags && meta.tags.length ? meta.tags : deriveTags(info.allFiles)
+        };
+      });
+
+    const notes = notePaths
+      .sort(function (a, b) { return b.localeCompare(a); })
+      .map(function (path) {
+        const meta = noteMeta[path] || {};
+        return {
+          path: path,
+          title: meta.title || deriveNoteTitle(path),
+          summary: meta.summary || '',
+          paper: meta.paper || ''
+        };
+      });
+
+    return { projects: projects, notes: notes };
+  }
+
+  async function refreshContent() {
+    const api = 'https://api.github.com/repos/' + encodeURIComponent(REPO.owner) + '/' +
+      encodeURIComponent(REPO.name) + '/git/trees/' + encodeURIComponent(REPO.branch) + '?recursive=1';
+    const res = await fetch(api, { headers: { Accept: 'application/vnd.github+json' } });
+    if (!res.ok) throw new Error('GitHub API ' + res.status);
+    const data = await res.json();
+    if (!data || !Array.isArray(data.tree)) throw new Error('Invalid tree');
+    const paths = data.tree
+      .filter(function (t) { return t.type === 'blob' && t.path; })
+      .map(function (t) { return t.path; });
+    const content = buildContentFromTree(paths);
+    renderProjects(content.projects);
+    renderNotes(content.notes);
+    await Promise.all(
+      content.projects.map(enrichProject).concat(content.notes.map(enrichNote))
+    );
+    renderProjects(content.projects);
+    renderNotes(content.notes);
+  }
+
+  /* ---------- 基础信息渲染 ---------- */
+  document.getElementById('site-name').textContent = SITE.name;
+  document.getElementById('site-tagline').textContent = SITE.tagline;
+  document.title = SITE.name + ' · 个人主页';
+  document.getElementById('footer-github').href = SITE.github;
+  document.getElementById('footer-updated').textContent = SITE.updated;
+
+  /* 先用真实兜底清单渲染，再异步扫描仓库最新文件 */
+  renderProjects(FALLBACK_PROJECTS);
+  renderNotes(FALLBACK_NOTES);
+  refreshContent().catch(function () {
+    // 网络不可用或 API 限流时，继续展示真实兜底清单
+  });
+
+  /* ============================================================
+     飘动的竹叶：少量竹叶在全页背景里缓慢漂浮
+     - 纯内联 SVG，低饱和浅绿；减少动效时由 CSS 隐藏
+     ============================================================ */
+  (function initFloatingLeaves() {
+    const layer = document.getElementById('floating-leaves');
+    if (!layer) return;
+
+    const LEAF_PATH = 'M2 6 C 7 1, 17 1, 22 6 C 17 11, 7 11, 2 6 Z';
+    const LEAF_VEIN = 'M3 6 L 21 6';
+    const count = Math.max(7, Math.min(12, Math.round(5 + window.innerWidth / 300)));
+
+    function rand(min, max) { return min + Math.random() * (max - min); }
+
+    for (let i = 0; i < count; i++) {
+      const el = document.createElement('div');
+      el.className = 'leaf';
+      const size = rand(14, 30);
+      const dur = rand(18, 34);
+      el.style.width = size.toFixed(0) + 'px';
+      el.style.left = rand(2, 94).toFixed(1) + '%';
+      el.style.top = rand(4, 90).toFixed(1) + '%';
+      el.style.setProperty('--dur', dur.toFixed(2) + 's');
+      el.style.setProperty('--delay', (-rand(0, dur)).toFixed(2) + 's');
+      el.style.setProperty('--sway', rand(12, 40).toFixed(0) + 'px');
+      el.innerHTML =
+        '<svg viewBox="0 0 24 12" width="100%" aria-hidden="true">' +
+          '<path d="' + LEAF_PATH + '" fill="currentColor"/>' +
+          '<path d="' + LEAF_VEIN + '" stroke="rgba(60,84,66,0.35)" stroke-width="0.8" fill="none"/>' +
+        '</svg>';
+      layer.appendChild(el);
+    }
+  })();
+
+  /* ============================================================
+     背景熊猫：基于 zoo-sprites 像素精灵，缓慢随机漫步
+     - 只在页面下半部活动，尽量绕开标题与正文卡片
+     - 走走停停，碰到边缘或卡片时掉头，左右移动用 scaleX 翻转
+     - prefers-reduced-motion 时切换为静态 PNG，完全不动
+     ============================================================ */
+  (function initPanda() {
+    const panda = document.getElementById('panda');
+    if (!panda) return;
+
+    const SPRITE = {
+      walk: 'assets/panda/walk.gif',
+      idle: 'assets/panda/idle.gif',
+      still: 'assets/panda/idle.png'
+    };
+
+    const CFG = {
+      speed: 12,          // 移动速度（px/秒），很慢
+      pad: 22,            // 与标题 / 卡片保持的缓冲距离
+      margin: 12,         // 视口边缘留白
+      lowerRatio: 0.5,    // 只在视口下半部活动
+      idleMin: 5200,      // 停留时长下限（ms）
+      idleMax: 11000,     // 停留时长上限（ms）
+      walkMin: 7000,      // 行走时长下限（ms）
+      walkMax: 15000      // 行走时长上限（ms）
+    };
+
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let reduced = mq.matches;
+    let currentSrc = '';
+    let rafId = 0;
+    let running = false;
+
+    const s = {
+      x: 0, y: 0,
+      vx: 1, vy: 0,
+      facing: 1,
+      mode: 'idle',
+      modeUntil: 0,
+      last: 0,
+      escaping: false,
+      escapeUntil: 0,
+      obstacles: [],
+      lastMeasure: 0,
+      measureDue: false
+    };
+
+    // 预加载两个 GIF，避免切换精灵时闪一下
+    const preload = {
+      walk: new Image(),
+      idle: new Image()
+    };
+    preload.walk.src = SPRITE.walk;
+    preload.idle.src = SPRITE.idle;
+
+    function size() {
+      return { w: panda.offsetWidth || 96, h: panda.offsetHeight || 96 };
+    }
+
+    // 每帧最多读取一次布局；只在必要时刷新障碍列表
+    function measure() {
+      const list = [];
+      const nodes = document.querySelectorAll('.site-header, .section-title, .card, .site-footer');
+      for (let i = 0; i < nodes.length; i++) {
+        const r = nodes[i].getBoundingClientRect();
+        if (r.bottom < -40 || r.top > window.innerHeight + 40) continue;
+        list.push({
+          left: r.left - CFG.pad,
+          right: r.right + CFG.pad,
+          top: r.top - CFG.pad,
+          bottom: r.bottom + CFG.pad
+        });
+      }
+      s.obstacles = list;
+      s.lastMeasure = performance.now();
+      s.measureDue = false;
+    }
+
+    function bounds() {
+      const pz = size();
+      const maxY = Math.max(0, window.innerHeight - pz.h - CFG.margin);
+      const lowerTop = Math.min(Math.round(window.innerHeight * CFG.lowerRatio), maxY);
+      return {
+        minX: CFG.margin,
+        maxX: Math.max(CFG.margin, window.innerWidth - pz.w - CFG.margin),
+        minY: lowerTop,
+        maxY: maxY
+      };
+    }
+
+    function isFree(x, y) {
+      const pz = size();
+      const b = bounds();
+      if (x < b.minX || x > b.maxX || y < b.minY || y > b.maxY) return false;
+      for (let i = 0; i < s.obstacles.length; i++) {
+        const o = s.obstacles[i];
+        if (x + pz.w > o.left && x < o.right && y + pz.h > o.top && y < o.bottom) return false;
+      }
+      return true;
+    }
+
+    function pickDirection(escape) {
+      let dx = 0;
+      let dy = 0;
+      for (let i = 0; i < 20; i++) {
+        const horizontal = Math.random() < 0.82;   // 偏向横向，像慢悠悠踱步
+        let ang;
+        if (horizontal) {
+          ang = (Math.random() < 0.5 ? 0 : Math.PI) + (Math.random() - 0.5) * 0.9;
+        } else {
+          ang = Math.random() * Math.PI * 2;
+        }
+        let ux = Math.cos(ang);
+        let uy = Math.sin(ang) * 0.6;               // 压低纵向分量，动作更克制
+        const len = Math.sqrt(ux * ux + uy * uy) || 1;
+        ux /= len;
+        uy /= len;
+        const p1 = escape ? 110 : 34;
+        const p2 = escape ? 210 : 78;
+        if (isFree(s.x + ux * p1, s.y + uy * p1) && isFree(s.x + ux * p2, s.y + uy * p2)) {
+          dx = ux;
+          dy = uy;
+          break;
+        }
+      }
+      if (dx === 0 && dy === 0) {
+        dx = s.x < window.innerWidth / 2 ? 1 : -1;
+        dy = 0;
+      }
+      s.vx = dx;
+      s.vy = dy;
+      s.facing = dx >= 0 ? 1 : -1;
+    }
+
+    function setSprite(kind) {
+      const src = SPRITE[kind] || SPRITE.still;
+      if (currentSrc === src) return;
+      currentSrc = src;
+      panda.src = src;
+    }
+
+    function apply() {
+      panda.style.transform =
+        'translate3d(' + s.x.toFixed(2) + 'px,' + s.y.toFixed(2) + 'px,0) scaleX(' + s.facing + ')';
+    }
+
+    function place() {
+      measure();
+      const b = bounds();
+      let found = false;
+      for (let i = 0; i < 90; i++) {
+        const x = b.minX + Math.random() * Math.max(1, b.maxX - b.minX);
+        const y = b.minY + Math.random() * Math.max(1, b.maxY - b.minY);
+        if (isFree(x, y)) {
+          s.x = x;
+          s.y = y;
+          found = true;
+          break;
+        }
+      }
+      if (!found) {
+        const spots = [
+          [b.minX, b.maxY], [b.maxX, b.maxY],
+          [b.minX, b.minY], [b.maxX, b.minY],
+          [(b.minX + b.maxX) / 2, b.maxY]
+        ];
+        for (let i = 0; i < spots.length; i++) {
+          if (isFree(spots[i][0], spots[i][1])) {
+            s.x = spots[i][0];
+            s.y = spots[i][1];
+            found = true;
+            break;
+          }
+        }
+      }
+      if (!found) {
+        s.x = b.minX;
+        s.y = b.maxY;
+      }
+      apply();
+    }
+
+    function enterIdle(now, duration) {
+      s.mode = 'idle';
+      setSprite('idle');
+      s.modeUntil = now + (duration || (CFG.idleMin + Math.random() * (CFG.idleMax - CFG.idleMin)));
+    }
+
+    function enterWalk(now) {
+      s.mode = 'walk';
+      setSprite('walk');
+      pickDirection(false);
+      s.modeUntil = now + CFG.walkMin + Math.random() * (CFG.walkMax - CFG.walkMin);
+    }
+
+    function step(dt, now) {
+      const b = bounds();
+
+      // 页面滚动后如果当前位置被正文盖住：朝空地慢慢走出去（不瞬移）
+      if (!isFree(s.x, s.y)) {
+        if (!s.escaping) {
+          s.escaping = true;
+          s.escapeUntil = now + 1500;
+          pickDirection(true);
+        }
+      } else if (s.escaping) {
+        s.escaping = false;
+      }
+
+      let nx = s.x + s.vx * CFG.speed * dt;
+      let ny = s.y + s.vy * CFG.speed * dt;
+
+      if (s.escaping) {
+        s.x = Math.max(b.minX, Math.min(b.maxX, nx));
+        s.y = Math.max(b.minY, Math.min(b.maxY, ny));
+        if (now > s.escapeUntil) s.escaping = false;
+        apply();
+        return;
+      }
+
+      // 边缘反弹（左右反弹时同步翻转朝向）
+      if (nx < b.minX) { nx = b.minX; s.vx = Math.abs(s.vx); s.facing = 1; }
+      else if (nx > b.maxX) { nx = b.maxX; s.vx = -Math.abs(s.vx); s.facing = -1; }
+      if (ny < b.minY) { ny = b.minY; s.vy = Math.abs(s.vy); }
+      else if (ny > b.maxY) { ny = b.maxY; s.vy = -Math.abs(s.vy); }
+
+      if (isFree(nx, ny)) {
+        s.x = nx;
+        s.y = ny;
+      } else {
+        // 撞到卡片 / 边界：掉头并重新选方向
+        pickDirection(false);
+        if (!isFree(s.x + s.vx * 26, s.y + s.vy * 26)) {
+          enterIdle(now, 2200 + Math.random() * 2200);
+        }
+      }
+      apply();
+    }
+
+    function frame(now) {
+      if (!running) return;
+      const dt = Math.min(0.05, (now - s.last) / 1000);
+      s.last = now;
+
+      if (s.measureDue || now - s.lastMeasure > 400) measure();
+
+      if (s.mode === 'idle') {
+        if (now >= s.modeUntil) enterWalk(now);
+      } else {
+        if (now >= s.modeUntil) enterIdle(now);
+        else step(dt, now);
+      }
+      rafId = requestAnimationFrame(frame);
+    }
+
+    function start() {
+      if (reduced || running) return;
+      running = true;
+      s.last = performance.now();
+      s.mode = 'idle';
+      s.modeUntil = s.last + 1400;
+      setSprite('idle');
+      apply();
+      rafId = requestAnimationFrame(frame);
+    }
+
+    function stop() {
+      running = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+
+    function showStill() {
+      stop();
+      currentSrc = SPRITE.still;
+      panda.src = SPRITE.still;
+      measure();
+      if (!isFree(s.x, s.y)) place();
+      apply();
+    }
+
+    function onMotionChange() {
+      reduced = mq.matches;
+      if (reduced) {
+        showStill();
+      } else if (!running) {
+        start();
+      }
+    }
+    if (mq.addEventListener) mq.addEventListener('change', onMotionChange);
+    else if (mq.addListener) mq.addListener(onMotionChange);
+
+    function init() {
+      measure();
+      place();
+
+      if (reduced) {
+        showStill();
+        return;
+      }
+
+      // 两个 GIF 预加载完成（或失败）后再启动，避免切换帧时闪一下
+      let pending = 2;
+      let begun = false;
+      function begin() {
+        if (begun || reduced) return;
+        begun = true;
+        start();
+      }
+      const fallbackTimer = setTimeout(begin, 1600);
+      ['walk', 'idle'].forEach(function (key) {
+        const img = preload[key];
+        function done() {
+          pending -= 1;
+          if (pending <= 0) {
+            clearTimeout(fallbackTimer);
+            begin();
+          }
+        }
+        if (img.complete) done();
+        else {
+          img.addEventListener('load', done, { once: true });
+          img.addEventListener('error', done, { once: true });
+        }
+      });
+    }
+
+    window.addEventListener('scroll', function () {
+      s.measureDue = true;
+    }, { passive: true });
+
+    window.addEventListener('resize', function () {
+      measure();
+      const b = bounds();
+      s.x = Math.max(b.minX, Math.min(b.maxX, s.x));
+      s.y = Math.max(b.minY, Math.min(b.maxY, s.y));
+      if (reduced && !isFree(s.x, s.y)) place();
+      apply();
+    }, { passive: true });
+
+    init();
+  })();
+})();
+</script>
+</body>
+</html>
