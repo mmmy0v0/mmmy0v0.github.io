@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block body_class %}auth-page{% endblock %}
+{% block content %}
+<div class="register-card">
+    <div class="logo">
+        <div class="icon">📺</div>
+        <h1>创建账号</h1>
+        <p>Zero Trust File Sharing</p>
+    </div>
+
+    <form method="post">
+        <div class="form-group">
+            <label for="username">用户名</label>
+            <input id="username" name="username" type="text" value="{{ form.username or '' }}" placeholder="请设置用户名" autocomplete="username" required>
+        </div>
+        <div class="form-group">
+            <label for="email">邮箱</label>
+            <input id="email" name="email" type="email" value="{{ form.email or '' }}" placeholder="请输入邮箱" autocomplete="email" required>
+        </div>
+        <div class="form-group">
+            <label for="role">角色</label>
+            <select id="role" name="role">
+                <option value="guest" {% if (form.role or 'guest') == 'guest' %}selected{% endif %}>guest</option>
+                <option value="member" {% if form.role == 'member' %}selected{% endif %}>member</option>
+                <option value="admin" {% if form.role == 'admin' %}selected{% endif %}>admin</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="password">密码</label>
+            <input id="password" name="password" type="password" placeholder="请设置密码（至少8位）" autocomplete="new-password" required>
+        </div>
+        <div class="form-group">
+            <label for="confirm_password">确认密码</label>
+            <input id="confirm_password" name="confirm_password" type="password" placeholder="请再次输入密码" autocomplete="new-password" required>
+        </div>
+
+        <!-- 2FA 绑定提示区（注册成功后可到「开启2FA」页面扫码绑定） -->
+        <div class="qrcode-section">
+            <p>扫描二维码绑定 2FA 验证器</p>
+            <div class="qrcode-placeholder">⬛</div>
+            <p style="font-size:12px; margin-top:8px; color:rgba(255,255,255,0.3);">
+                注册成功后请到「开启2FA」页面扫码绑定
+            </p>
+        </div>
+
+        <button class="btn-register" type="submit">注 册</button>
+    </form>
+
+    {% if result %}
+    <div class="card" style="margin-top:14px; padding:12px; margin-bottom:0; text-align:left; border-radius:16px;">
+        <h3 style="margin-top:0; font-size:14px;">注册结果</h3>
+        <div>{{ result.msg or result.get('msg') or '注册完成' }}</div>
+        {% if result.twofa_secret %}<div class="small" style="margin-top:6px;">2FA密钥：{{ result.twofa_secret }}</div>{% endif %}
+        {% if result.private_key_path %}<div class="small">私钥路径：{{ result.private_key_path }}</div>{% endif %}
+    </div>
+    {% endif %}
+
+    <div class="login-link">
+        已有账号？<a href="{{ url_for('login') }}">去登录</a>
+    </div>
+</div>
+{% endblock %}

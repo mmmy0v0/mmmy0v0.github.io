@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block page_title %}开启 2FA{% endblock %}
+{% block content %}
+<section class="card" style="max-width: 560px;">
+  <h2>开启2FA</h2>
+
+  {% if qr_data %}
+  <p class="muted" style="margin-top:-6px;">
+    使用认证器 App 扫描下方二维码完成绑定。扫码成功后请前往「验证2FA」页面输入动态码完成激活。
+  </p>
+  <div class="qr">
+    <img src="data:image/png;base64,{{ qr_data }}" alt="2FA QR Code" style="width:100%; display:block;">
+  </div>
+  <div class="actions" style="margin-top:14px;">
+    <a class="btn btn-primary" href="{{ url_for('verify_2fa') }}">去验证2FA</a>
+    <a class="btn" href="{{ url_for('dashboard') }}">返回仪表盘</a>
+  </div>
+
+  {% else %}
+  <p class="muted" style="margin-top:-6px;">为保护账户安全，请先输入当前登录密码，系统将为您生成 2FA 绑定二维码。</p>
+  <form method="post" style="margin-top:12px;">
+    <label class="lbl" for="password">当前登录密码</label>
+    <input id="password" name="password" type="password" required autofocus>
+    <div class="actions" style="margin-top:14px;">
+      <button class="btn btn-primary" type="submit">生成二维码</button>
+      <a class="btn" href="{{ url_for('dashboard') }}">取消</a>
+    </div>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

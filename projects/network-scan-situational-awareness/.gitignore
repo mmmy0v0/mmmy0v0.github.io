@@ -1,0 +1,58 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Runtime data, database and scan output
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+*.log
+scan_output.json
+backend/alert_database.db
+uploads/
+downloads/
+data/
+captures/
+logs/
+
+# Keys, certificates and environment files
+.secret_key
+*.secret_key
+*.pem
+*.key
+*.crt
+*.csr
+*.der
+*.p8
+*.p12
+*.pfx
+.env
+.env.*
+*.token
+*.jwt
+
+# Frontend / Node build outputs
+node_modules/
+dist/
+build/
+*.spec
+
+# Local generated and editor files
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+.obsidian/

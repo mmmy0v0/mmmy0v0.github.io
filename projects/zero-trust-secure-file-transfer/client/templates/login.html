@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block body_class %}auth-page{% endblock %}
+{% block content %}
+<div class="login-card">
+    <div class="logo">
+        <div class="icon">📜</div>
+        <h1>零信任文件系统</h1>
+        <p>Zero Trust File Sharing</p>
+    </div>
+
+    <form method="post">
+        <div class="form-group">
+            <label for="username">用户名</label>
+            <input id="username" name="username" type="text" value="{{ username or '' }}" placeholder="请输入用户名" autocomplete="username" required>
+        </div>
+        <div class="form-group">
+            <label for="password">密码</label>
+            <input id="password" name="password" type="password" placeholder="请输入密码" autocomplete="current-password" required>
+        </div>
+        <div class="form-group">
+            <label for="twofa_code">2FA 动态码（已开启时必填）</label>
+            <input id="twofa_code" name="twofa_code" type="text" placeholder="请输入6位动态码" inputmode="numeric" autocomplete="one-time-code">
+        </div>
+
+        <button class="btn-login" type="submit">登 录</button>
+    </form>
+
+    <div class="register-link">
+        还没有账号？<a href="{{ url_for('register') }}">立即注册</a>
+    </div>
+</div>
+{% endblock %}

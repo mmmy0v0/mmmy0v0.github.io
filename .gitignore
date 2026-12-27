@@ -1,0 +1,51 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+.obsidian/
+
+# Python caches and virtual environments
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environment files, keys and certificates
+.env
+.env.*
+.secret_key
+*.secret_key
+*.pem
+*.key
+*.crt
+*.csr
+*.der
+*.p8
+*.p12
+*.pfx
+*.token
+*.jwt
+
+# Local runtime data
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+*.log
+*.tmp
+*.bak
+
+# Frontend / Node build outputs
+node_modules/
+dist/
+build/
+*.spec

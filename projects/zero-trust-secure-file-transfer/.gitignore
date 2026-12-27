@@ -1,0 +1,55 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Client local state and secrets
+.client_state/
+*.token
+*.jwt
+
+# Server runtime data
+instance/
+uploads/
+downloads/
+logs/
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Keys and env files
+.secret_key
+*.secret_key
+*.pem
+*.key
+*.crt
+*.csr
+*.der
+*.p8
+*.p12
+*.pfx
+.env
+.env.*
+
+# Local generated files
+*.tmp
+*.enc
+*.log
+.DS_Store
+Thumbs.db
+# PyInstaller build outputs
+client/build/
+client/dist/
+client/*.spec
+
+# Local editor notes
+.obsidian/

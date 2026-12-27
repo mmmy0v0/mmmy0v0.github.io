@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block page_title %}验证 2FA{% endblock %}
+{% block content %}
+<section class="card" style="max-width: 560px;">
+  {% if verified %}
+  <h2>✅ 2FA 验证成功</h2>
+  <p class="muted" style="margin-top:-6px;">
+    2FA 已正式生效。请将下方二维码妥善备份（截图保存或打印）。
+    <br>如果手机丢失、重装系统或不慎删除认证器 App，可通过重新开启 2FA 来更换密钥。
+  </p>
+
+  {% if qr_data %}
+  <div class="qr" style="margin-top:14px;">
+    <img src="data:image/png;base64,{{ qr_data }}" alt="2FA Backup QR" style="width:100%; display:block;">
+  </div>
+  <div class="small" style="margin-top:8px; color:#888;">
+    这是您当前的 2FA 密钥二维码。<b>请勿分享给任何人。</b>
+  </div>
+  {% else %}
+  <p class="muted" style="margin-top:12px; color:#721c24;">（备份二维码暂时无法加载，请稍后在仪表盘安全设置中重新开启2FA获取新密钥。）</p>
+  {% endif %}
+
+  <div class="actions" style="margin-top:14px;">
+    <button class="btn btn-primary" type="button" onclick="rotateKey()">🔁 轮换密钥</button>
+    <a class="btn" href="{{ url_for('dashboard') }}">返回仪表盘</a>
+  </div>
+  <div class="small" style="margin-top:8px; color:#6c757d;">
+    轮换密钥会生成全新的 2FA 密钥（旧密钥立即失效），适用于怀疑密钥泄露或想换认证器 App 的场景。需输入登录密码确认。
+  </div>
+
+  {% else %}
+  <h2>验证2FA</h2>
+  <form method="post">
+    <label class="lbl" for="twofa_code">动态验证码</label>
+    <input id="twofa_code" name="twofa_code" type="text" inputmode="numeric" autocomplete="one-time-code"
+      placeholder="请输入6位动态码" required autofocus>
+    <div class="actions" style="margin-top:12px;">
+      <button class="btn btn-primary" type="submit">验证并刷新JWT</button>
+    </div>
+  </form>
+  <div class="small" style="margin-top:12px;">如果刚开启2FA，请先完成扫码绑定再提交验证码。</div>
+  {% endif %}
+</section>
+
+{% if verified %}
+<script>
+  function rotateKey() {
+    var pwd = prompt('请再次输入登录密码以轮换2FA密钥（旧密钥将立即失效，需用新密钥重新扫码）：');
+    if (!pwd) return;
+    var form = document.createElement('form');
+    form.method = 'POST';
+    form.action = '{{ url_for("enable_2fa") }}';
+    var input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = 'password';
+    input.value = pwd;
+    form.appendChild(input);
+    document.body.appendChild(form);
+    form.submit();
+  }
+</script>
+{% endif %}
+{% endblock %}

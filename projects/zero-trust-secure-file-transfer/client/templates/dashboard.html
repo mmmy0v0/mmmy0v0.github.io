@@ -1,0 +1,322 @@
+{% extends "base.html" %}
+{% block page_title %}文件管理{% endblock %}
+{% block content %}
+<div class="card" style="padding:28px 32px; border-radius:32px;">
+
+  <!-- ====== 页面头：图标块 + 标题 + 用户 + 退出 ====== -->
+  <div class="page-head">
+    <div class="page-head-left">
+      <div class="page-head-icon" aria-hidden="true">📁</div>
+      <h1>文件管理 <span>Zero Trust</span></h1>
+    </div>
+    <div class="page-head-right">
+      <span class="user">👤 <strong>{{ session_user.username }}</strong></span>
+      <form action="{{ url_for('logout') }}" method="post" style="margin:0; display:flex;">
+        <button class="btn-logout" type="submit">退出登录</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====== 工具栏 ====== -->
+  <div class="toolbar">
+    <button class="tbtn tbtn-upload" id="btn-upload" type="button">📤 上传文件</button>
+    <button class="tbtn tbtn-ghost" type="button"
+      onclick="document.getElementById('file-table').scrollIntoView({behavior:'smooth'})">📥 下载</button>
+    <button class="tbtn tbtn-ghost" id="btn-share-top" type="button">🔗 共享</button>
+    <button class="tbtn tbtn-refresh" type="button" onclick="window.location.reload()">🔄 刷新</button>
+  </div>
+
+  <!-- 隐藏的上传表单：点“上传文件”触发文件选择 -->
+  <form id="upload-form" action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data"
+    style="display:none;">
+    <input id="file" name="file" type="file" required>
+  </form>
+
+  <!-- ====== 文件列表 ====== -->
+  <div class="file-table-wrap" id="file-table">
+    <table class="file-table">
+      <thead>
+        <tr>
+          <th>文件名</th>
+          <th>上传时间</th>
+          <th>所有者</th>
+          <th>权限</th>
+          <th style="text-align:right;">操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in files %}
+        {% set _name = item.original_name or item.filename or item.name or '' %}
+        {% set _lower = _name | lower %}
+        <tr>
+          <td>
+            <div class="file-name">
+              {% if _lower.endswith('.docx') or _lower.endswith('.doc') or _lower.endswith('.txt') or
+              _lower.endswith('.md') or _lower.endswith('.pdf') %}
+              <span class="ext">📄</span>
+              {% elif _lower.endswith('.xlsx') or _lower.endswith('.xls') or _lower.endswith('.csv') %}
+              <span class="ext">📊</span>
+              {% elif _lower.endswith('.png') or _lower.endswith('.jpg') or _lower.endswith('.jpeg') or
+              _lower.endswith('.gif') %}
+              <span class="ext">🖼️</span>
+              {% elif _lower.endswith('.mp4') or _lower.endswith('.mov') or _lower.endswith('.avi') %}
+              <span class="ext">🎬</span>
+              {% elif _lower.endswith('.mp3') or _lower.endswith('.wav') %}
+              <span class="ext">🎵</span>
+              {% elif _lower.endswith('.zip') or _lower.endswith('.rar') or _lower.endswith('.7z') %}
+              <span class="ext">📦</span>
+              {% elif _lower.endswith('.py') or _lower.endswith('.java') or _lower.endswith('.c') or
+              _lower.endswith('.cpp') %}
+              <span class="ext">💻</span>
+              {% else %}
+              <span class="ext">📄</span>
+              {% endif %}
+              {{ _name }}
+            </div>
+          </td>
+          <td class="small">{{ item.created_at or item.created or '—' }}</td>
+          <td class="small">{{ item.owner_name or item.owner_id or item.owner or '—' }}</td>
+          <td>
+            {% if item.is_shared %}<span class="tag tag-shared">已共享</span>
+            {% elif item.is_public %}<span class="tag tag-public">公开</span>
+            {% else %}<span class="tag tag-private">私有</span>{% endif %}
+          </td>
+          <td style="text-align:right;">
+            <div class="actions">
+              <a class="abtn" href="{{ url_for('download', file_id=(item.file_id or item.id)) }}"
+                title="下载（加密通道，本地解密）">📥 下载</a>
+              <button class="abtn share-row" type="button" data-id="{{ item.file_id or item.id }}" title="共享给指定用户">🔗
+                共享</button>
+              {% if item.owner_name == session_user.username %}
+              <button class="abtn delete-row" type="button" data-id="{{ item.file_id or item.id }}"
+                data-name="{{ _name }}" title="删除文件">🗑️
+                删除</button>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="5">
+            <div class="empty-state">
+              <div class="big-icon">📂</div>
+              <p>暂无可见文件，点击上方「上传文件」开始</p>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ====== 审计日志面板（仅 admin 可见） ====== -->
+  {% if session_user and session_user.role == 'admin' %}
+  <div class="log-section">
+    <div class="log-title">📋 审计日志（最近 {{ logs | length }} 条）</div>
+    {% for l in logs %}
+    <div class="log-item">
+      <span class="time">{{ l.time or '' }}</span>
+      {% if (l.status_code or 0) < 400 %}<span class="status ok">●</span>
+        {% else %}<span class="status err">●</span>{% endif %}
+        {{ l.username }} {{ l.method }} {{ l.endpoint }} → {{ l.status_code }}
+    </div>
+    {% else %}
+    <div class="log-item">暂无审计日志。</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+
+<!-- ====== 扩展区：上传记录 / 连接设置 / 安全设置 ====== -->
+<div class="grid" style="margin-top:4px;">
+  <section class="card">
+    <h2>本地上传记录</h2>
+    {% if local_records %}
+    <div class="tbl-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>文件名</th>
+            <th>原文哈希</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in local_records %}
+          <tr>
+            <td>{{ item.id }}</td>
+            <td>{{ item.original_name }}</td>
+            <td class="small">{{ item.plaintext_sha256 or item.sha256 }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty">暂无本地上传记录。</div>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>连接设置</h2>
+    <p class="small" style="margin-top:-6px;">修改后需重新登录，本地会话密钥保持不变。</p>
+    <form action="{{ url_for('update_server') }}" method="post">
+      <label class="lbl" for="base_url">服务端地址（Base URL）</label>
+      <input id="base_url" name="base_url" type="url" value="{{ service_url }}" required>
+      <button class="btn" type="submit">保存并重新登录</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>安全设置</h2>
+    <div class="actions">
+      {% if session_user.twofa_enabled %}
+      <span class="chip" style="background:#d4edda; color:#155724;">🛡️ 2FA 已开启</span>
+      <button class="btn" id="btn-disable-2fa" type="button">关闭2FA</button>
+      {% else %}
+      <span class="chip" style="background:#f8d7da; color:#721c24;">⚠️ 2FA 未开启</span>
+      <a class="btn btn-primary" href="{{ url_for('enable_2fa') }}">开启2FA</a>
+      {% endif %}
+      <a class="btn" href="{{ url_for('verify_2fa') }}">验证2FA</a>
+    </div>
+    <div class="small" style="margin-top:12px;">当前登录用户：
+      <b>{{ session_user.username }}</b>
+      <span class="chip">{{ session_user.role or 'unknown' }}</span>
+    </div>
+  </section>
+</div>
+
+<!-- ====== 共享模态框 ====== -->
+<div class="modal-mask" id="share-modal" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
+  <div class="modal-panel">
+    <h3 id="share-modal-title">🔗 共享文件</h3>
+    <form action="{{ url_for('share') }}" method="post">
+      <label class="lbl" for="share-file-id">文件ID</label>
+      <input id="share-file-id" name="file_id" type="number" min="1" required>
+      <label class="lbl" for="share-username">接收用户名</label>
+      <input id="share-username" name="username" type="text" placeholder="例如 student02" required>
+      <label class="lbl" for="share-expire">有效期小时数（1-720）</label>
+      <input id="share-expire" name="expire_hours" type="number" min="1" max="720" value="24" required>
+      <div class="modal-actions">
+        <button class="btn" type="button" id="share-cancel">取消</button>
+        <button class="btn btn-primary" type="submit">确认共享</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ====== 删除文件模态框（密码验证） ====== -->
+<div class="modal-mask" id="delete-modal" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+  <div class="modal-panel">
+    <h3 id="delete-modal-title">🗑️ 删除文件</h3>
+    <p class="muted" id="delete-file-desc" style="margin-top:-6px;">确定要删除文件吗？此操作不可恢复。</p>
+    <form id="delete-form" method="post">
+      <input id="delete-file-id" name="file_id" type="hidden">
+      <label class="lbl" for="delete-password">请输入登录密码以确认删除</label>
+      <input id="delete-password" name="password" type="password" required autofocus>
+      <div class="modal-actions">
+        <button class="btn" type="button" id="delete-cancel">取消</button>
+        <button class="btn btn-primary" type="submit">确认删除</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ====== 关闭2FA模态框（密码验证） ====== -->
+<div class="modal-mask" id="disable-2fa-modal" role="dialog" aria-modal="true" aria-labelledby="disable-2fa-title">
+  <div class="modal-panel">
+    <h3 id="disable-2fa-title">🔐 关闭 2FA</h3>
+    <p class="muted" style="margin-top:-6px;">关闭后登录将只需用户名+密码，账户安全性会降低。请输入当前登录密码确认。</p>
+    <form action="{{ url_for('disable_2fa') }}" method="post">
+      <label class="lbl" for="disable-2fa-password">当前登录密码</label>
+      <input id="disable-2fa-password" name="password" type="password" required autofocus>
+      <div class="modal-actions">
+        <button class="btn" type="button" id="disable-2fa-cancel">取消</button>
+        <button class="btn btn-primary" type="submit">确认关闭</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var fileInput = document.getElementById('file');
+    var uploadForm = document.getElementById('upload-form');
+    var uploadBtn = document.getElementById('btn-upload');
+    var shareModal = document.getElementById('share-modal');
+    var shareFileId = document.getElementById('share-file-id');
+    var shareCancel = document.getElementById('share-cancel');
+    var shareTop = document.getElementById('btn-share-top');
+
+    var deleteModal = document.getElementById('delete-modal');
+    var deleteForm = document.getElementById('delete-form');
+    var deleteFileId = document.getElementById('delete-file-id');
+    var deleteFileDesc = document.getElementById('delete-file-desc');
+    var deleteCancel = document.getElementById('delete-cancel');
+    var deleteActionBase = '{{ url_for("delete_file", file_id=0) }}';
+
+    var disable2faModal = document.getElementById('disable-2fa-modal');
+    var disable2faBtn = document.getElementById('btn-disable-2fa');
+    var disable2faCancel = document.getElementById('disable-2fa-cancel');
+
+    if (uploadBtn && fileInput && uploadForm) {
+      uploadBtn.addEventListener('click', function () { fileInput.click(); });
+      fileInput.addEventListener('change', function () {
+        if (fileInput.value) { uploadForm.submit(); }
+      });
+    }
+
+    function openShareModal(fileId) {
+      shareFileId.value = fileId || '';
+      shareModal.classList.add('open');
+      if (shareFileId.value) {
+        document.getElementById('share-username').focus();
+      } else {
+        shareFileId.focus();
+      }
+    }
+    function closeShareModal() { shareModal.classList.remove('open'); }
+
+    function openDeleteModal(fileId, fileName) {
+      deleteFileId.value = fileId;
+      deleteFileDesc.textContent = '确定要删除 "' + fileName + '" 吗？此操作不可恢复。';
+      deleteForm.action = deleteActionBase.replace('0', fileId);
+      deleteModal.classList.add('open');
+      document.getElementById('delete-password').focus();
+    }
+    function closeDeleteModal() { deleteModal.classList.remove('open'); }
+
+    function openDisable2faModal() {
+      disable2faModal.classList.add('open');
+      document.getElementById('disable-2fa-password').focus();
+    }
+    function closeDisable2faModal() { disable2faModal.classList.remove('open'); }
+
+    document.querySelectorAll('.share-row').forEach(function (btn) {
+      btn.addEventListener('click', function () { openShareModal(btn.getAttribute('data-id')); });
+    });
+    if (shareTop) { shareTop.addEventListener('click', function () { openShareModal(''); }); }
+    if (shareCancel) { shareCancel.addEventListener('click', closeShareModal); }
+    shareModal.addEventListener('click', function (e) { if (e.target === shareModal) { closeShareModal(); } });
+
+    document.querySelectorAll('.delete-row').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        openDeleteModal(btn.getAttribute('data-id'), btn.getAttribute('data-name') || '文件');
+      });
+    });
+    if (deleteCancel) { deleteCancel.addEventListener('click', closeDeleteModal); }
+    deleteModal.addEventListener('click', function (e) { if (e.target === deleteModal) { closeDeleteModal(); } });
+
+    if (disable2faBtn) { disable2faBtn.addEventListener('click', openDisable2faModal); }
+    if (disable2faCancel) { disable2faCancel.addEventListener('click', closeDisable2faModal); }
+    disable2faModal.addEventListener('click', function (e) { if (e.target === disable2faModal) { closeDisable2faModal(); } });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      if (shareModal.classList.contains('open')) closeShareModal();
+      else if (deleteModal.classList.contains('open')) closeDeleteModal();
+      else if (disable2faModal.classList.contains('open')) closeDisable2faModal();
+    });
+  })();
+</script>
+{% endblock %}
