@@ -15,7 +15,7 @@
     --accent: #6f9b7a;       /* 强调色 */
     --accent-soft: #a8c3a0;  /* 标签浅绿 */
     --bamboo: #c8dfc4;       /* 竹影浅灰绿 */
-    --card-bg: rgba(255, 255, 255, 0.58);
+    --card-bg: rgba(255, 255, 255, 0.72);
     --card-border: rgba(150, 180, 160, 0.30);
     --card-shadow: 0 10px 34px rgba(70, 100, 84, 0.07);
   }
@@ -176,19 +176,38 @@
     border: 1px solid var(--card-border);
     border-radius: 16px;
     box-shadow: var(--card-shadow);
-    backdrop-filter: blur(14px) saturate(1.05);
-    -webkit-backdrop-filter: blur(14px) saturate(1.05);
     padding: 22px 26px;
   }
+  .card[data-kind] { cursor: pointer; }
   .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
   .card-title { margin: 0; font-size: 1.03rem; font-weight: 600; letter-spacing: 0.01em; }
-  .card-title a { color: inherit; text-decoration: none; transition: color 0.2s ease; }
-  .card-title a:hover { color: var(--accent); }
+  .card-title a,
+  .card-title button {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+  .card-title button {
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .card-title a:hover,
+  .card-title button:hover { color: var(--accent); }
   .card-link {
     color: var(--accent);
     text-decoration: none;
+    font: inherit;
     font-size: 0.9rem;
     white-space: nowrap;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
     transition: color 0.2s ease;
   }
   .card-link:hover { color: var(--ink); }
@@ -206,8 +225,17 @@
   }
 
   .note-links { margin-top: 14px; font-size: 0.88rem; }
-  .note-links a { color: var(--accent); text-decoration: none; transition: color 0.2s ease; }
-  .note-links a:hover { color: var(--ink); }
+  .note-links a,
+  .note-links button { color: var(--accent); text-decoration: none; transition: color 0.2s ease; }
+  .note-links button {
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    cursor: pointer;
+  }
+  .note-links a:hover,
+  .note-links button:hover { color: var(--ink); }
   .note-links .sep { margin: 0 10px; color: var(--accent-soft); }
 
   /* 页脚 */
@@ -224,6 +252,150 @@
   .site-footer .meta { margin-top: 6px; opacity: 0.85; }
   .site-footer .credit { margin-top: 10px; font-size: 0.76rem; opacity: 0.62; }
 
+  /* ============ 站内阅读弹层 ============ */
+  body.reader-open { overflow: hidden; }
+  body.reader-open .leaf,
+  .page-hidden .leaf { animation-play-state: paused; }
+
+  .reader[hidden] { display: none; }
+  .reader {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    overflow: hidden;
+    background: rgba(247, 250, 248, 0.92);
+  }
+  .reader-panel {
+    display: flex;
+    flex-direction: column;
+    width: min(920px, 100%);
+    min-width: 0;
+    max-width: 100%;
+    max-height: 88vh;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    box-shadow: 0 24px 70px rgba(40, 70, 50, 0.18);
+  }
+  .reader-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex: 0 0 auto;
+    padding: 18px 26px 16px;
+    background: rgba(247, 250, 248, 0.72);
+    border-bottom: 1px solid rgba(150, 180, 160, 0.22);
+  }
+  .reader-kicker {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--accent);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+  }
+  .reader-heading { min-width: 0; }
+  .reader-title {
+    margin: 0;
+    font-size: 1.12rem;
+    font-weight: 600;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+  .reader-close {
+    flex: 0 0 auto;
+    padding: 2px 0;
+    border: 0;
+    background: none;
+    color: var(--ink-2);
+    font: inherit;
+    font-size: 0.84rem;
+    cursor: pointer;
+  }
+  .reader-close:hover { color: var(--accent); }
+  .reader-close:focus { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+  .reader-body {
+    min-width: 0;
+    padding: 24px 30px 34px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .reader-loading,
+  .reader-error { margin: 0; color: var(--ink-2); }
+
+  /* Markdown 正文：延续浅色竹林配色 */
+  .md {
+    min-width: 0;
+    max-width: 100%;
+    color: var(--ink);
+    font-size: 0.96rem;
+    line-height: 1.85;
+    overflow-wrap: break-word;
+  }
+  .md > :first-child { margin-top: 0; }
+  .md > :last-child { margin-bottom: 0; }
+  .md h1, .md h2, .md h3, .md h4 { line-height: 1.4; }
+  .md h1 { margin: 1.1em 0 0.55em; font-size: 1.5rem; }
+  .md h2 { margin: 1.3em 0 0.5em; font-size: 1.26rem; }
+  .md h3 { margin: 1.2em 0 0.4em; font-size: 1.08rem; }
+  .md p { margin: 0.8em 0; }
+  .md ul, .md ol { margin: 0.7em 0; padding-left: 1.5em; }
+  .md li { margin: 0.25em 0; }
+  .md a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+  .md a:hover { color: var(--ink); }
+  .md code {
+    padding: 0.12em 0.38em;
+    border-radius: 4px;
+    background: rgba(111, 155, 122, 0.12);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: 0.88em;
+  }
+  .md pre {
+    margin: 1em 0;
+    padding: 14px 16px;
+    overflow-x: auto;
+    border: 1px solid rgba(150, 180, 160, 0.22);
+    border-radius: 12px;
+    background: rgba(240, 247, 242, 0.9);
+    font-size: 0.84rem;
+    line-height: 1.65;
+  }
+  .md pre code { padding: 0; background: transparent; font-size: inherit; }
+  .md pre code.hljs { padding: 0; background: transparent; }
+  .md .md-table-wrap { max-width: 100%; margin: 1em 0; overflow-x: auto; }
+  .md table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  .md th, .md td {
+    padding: 8px 10px;
+    border: 1px solid rgba(150, 180, 160, 0.25);
+    text-align: left;
+    vertical-align: top;
+  }
+  .md th { background: rgba(111, 155, 122, 0.08); font-weight: 600; }
+  .md blockquote {
+    margin: 1em 0;
+    padding: 0.2em 0 0.2em 1em;
+    border-left: 3px solid var(--accent-soft);
+    color: var(--ink-2);
+  }
+  .md img { max-width: 100%; height: auto; border-radius: 8px; }
+  .md details {
+    margin: 1em 0;
+    padding: 10px 14px;
+    border: 1px solid rgba(150, 180, 160, 0.22);
+    border-radius: 10px;
+    background: rgba(247, 250, 248, 0.6);
+  }
+  .md summary { color: var(--ink-2); cursor: pointer; }
+  .md hr { margin: 1.8em 0; border: 0; border-top: 1px solid rgba(150, 180, 160, 0.25); }
+  .md .katex { font-size: 1.04em; }
+  .md .katex-display { margin: 1em 0; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+
   /* ============ 移动端 ============ */
   @media (max-width: 560px) {
     .site-header { padding-top: 12vh; margin-bottom: 9vh; }
@@ -232,11 +404,27 @@
     .bamboo-bottom { height: clamp(150px, 28vh, 250px); }
   }
 
+  @media (max-width: 640px) {
+    .reader { padding: 0; }
+    .reader-panel {
+      width: 100%;
+      height: 100%;
+      max-height: none;
+      border: 0;
+      border-radius: 0;
+    }
+    .reader-head { padding: 16px 18px 12px; }
+    .reader-body { padding: 18px 18px 28px; }
+    .reader-title { font-size: 1.02rem; }
+    .md h1 { font-size: 1.35rem; }
+    .md h2 { font-size: 1.16rem; }
+  }
+
   /* ============ 减少动效：停掉过渡，熊猫由 JS 切换为静态图 ============ */
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     .bg-floating { display: none; }
-    .anchors a, .card-link, .card-title a, .note-links a, .site-footer a { transition: none; }
+    .anchors a, .card-link, .card-title a, .card-title button, .note-links a, .note-links button, .site-footer a { transition: none; }
   }
 </style>
 </head>
@@ -637,7 +825,7 @@
 
 <!-- 背景层 5：整只熊猫像素精灵（zoo-sprites, CC0；本地 assets/panda/） -->
 <img id="panda" src="assets/panda/idle.png" alt="" aria-hidden="true"
-     width="96" height="96" decoding="async" draggable="false">
+     width="96" height="96" loading="lazy" decoding="async" draggable="false">
 
 <div class="page">
   <header class="site-header">
@@ -666,6 +854,20 @@
   <div class="meta">最后更新：<span id="footer-updated">2026-12-28</span></div>
 </footer>
 
+<!-- 站内阅读弹层：Markdown 渲染库在第一次打开笔记时按需加载 -->
+<div class="reader" id="reader" hidden role="dialog" aria-modal="true" aria-labelledby="reader-title">
+  <div class="reader-panel">
+    <div class="reader-head">
+      <div class="reader-heading">
+        <span class="reader-kicker" id="reader-kicker"></span>
+        <h2 class="reader-title" id="reader-title"></h2>
+      </div>
+      <button class="reader-close" id="reader-close" type="button" aria-label="关闭阅读窗">关闭 ✕</button>
+    </div>
+    <div class="reader-body" id="reader-body" tabindex="-1"></div>
+  </div>
+</div>
+
 <script>
 (function () {
   'use strict';
@@ -684,72 +886,64 @@
   };
 
   /* ============================================================
-     仓库内容自动扫描配置
-     - 页面会实时读取这个仓库 main 分支的目录树：
-       projects/ 和 paper-reading-notes/
-     - 往这两个文件夹里新增文件/目录后，刷新页面即可自动出现；
-       如果网络不可用或 API 限流，会退回下面的真实兜底清单。
+     内容数据区：Projects 和 Paper Reading Notes 都集中在这里维护
+     - PROJECTS：每项对应 projects/<dir>/ 下的项目
+       md 是项目介绍笔记的相对路径；留空或读取失败时页面会自动生成模板
+     - NOTES：每项对应一篇论文笔记
+       md 是站内阅读的 Markdown 文件相对路径
+     - 新增内容时：先把 .md 文件放进对应目录，再在数组里加一条
      ============================================================ */
   const REPO = {
-    owner: 'mmmy0v0',                 // GitHub 用户名
+    owner: 'mmmy0v0',                 // GitHub 用户名（注意是 3 个 m）
     name: 'mmmy0v0.github.io',        // 仓库名
     branch: 'main'                    // 分支名
   };
 
-  /* ============================================================
-     离线兜底清单（由当前仓库里的真实文件生成，不是示例占位）
-     - 正常联网时，项目/论文条目会自动从 GitHub 仓库扫描刷新；
-     - 只有扫描失败时才显示这里的内容；
-     - 想给某条内容补充标题/简介/标签，也可以在这里按同样格式加一项。
-     ============================================================ */
-  const FALLBACK_PROJECTS = [
+  const PROJECTS = [
     {
-      dir: 'network-scan-situational-awareness',
-      entry: '使用说明.md',
+      dir: 'network-scan-situational-awareness',   // projects/ 下的目录名
       title: '网络扫描监测与态势感知系统',
       desc: '通过扫描探针采集网络攻击告警并实时分析，在可视化大屏上呈现目标网段安全态势的网络安全态势感知平台。',
-      tags: ['Python', 'Flask', '网络扫描','态势感知']
+      tags: ['Python', 'Flask', '网络扫描', '态势感知'],
+      md: 'projects/network-scan-situational-awareness/INTRO.md'  // 站内阅读的项目介绍
     },
     {
       dir: 'zero-trust-secure-file-transfer',
-      entry: 'README.md',
       title: '基于零信任架构的安全文件传输与共享系统',
       desc: '基于"永不信任、始终验证"原则，采用 JWT 双因素认证与加密数字信封技术，实现安全加密的文件传输与共享平台。',
-      tags: ['Python', 'Flask', '零信任']
+      tags: ['Python', 'Flask', '零信任'],
+      md: 'projects/zero-trust-secure-file-transfer/INTRO.md'  // 站内阅读的项目介绍
     }
   ];
 
-  const FALLBACK_NOTES = [
+  const NOTES = [
     {
-      path: 'paper-reading-notes/2023-Kirchenbauer-LLM-Watermark.md',
       title: 'A Watermark for Large Language Models (2023)',
       summary: '在生成时用绿名单轻微调节采样概率嵌入水印，检测端无需模型参数即可做统计检验。',
-      paper: 'https://proceedings.mlr.press/v202/kirchenbauer23a/kirchenbauer23a.pdf'
+      paper: 'https://proceedings.mlr.press/v202/kirchenbauer23a/kirchenbauer23a.pdf',
+      md: 'paper-reading-notes/2023-Kirchenbauer-LLM-Watermark.md'  // 站内阅读的 Markdown
     },
     {
-      path: 'paper-reading-notes/2023-Greshake-IndirectPromptInjection.md',
       title: "Not What You've Signed Up For: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection (2023)",
       summary: '提出间接提示注入（IPI），把攻击面从用户输入扩展到模型读取的外部数据，并给出威胁分类与验证。',
-      paper: 'https://arxiv.org/abs/2302.12173'
+      paper: 'https://arxiv.org/abs/2302.12173',
+      md: 'paper-reading-notes/2023-Greshake-IndirectPromptInjection.md'  // 站内阅读的 Markdown
     },
     {
-      path: 'paper-reading-notes/2017-du-deeplog.md',
       title: 'DeepLog: Anomaly Detection and Diagnosis from System Logs through Deep Learning (2017)',
       summary: '把日志键序列当作受程序逻辑约束的语言，用 LSTM 预测下一个日志键，并结合参数与工作流实现在线异常检测和诊断。',
-      paper: 'https://dl.acm.org/doi/pdf/10.1145/3133956.3134015'
+      paper: 'https://dl.acm.org/doi/pdf/10.1145/3133956.3134015',
+      md: 'paper-reading-notes/2017-du-deeplog.md'  // 站内阅读的 Markdown
     },
     {
-      path: 'paper-reading-notes/2015-Goodfellow-FGSM.md',
       title: 'Explaining and Harnessing Adversarial Examples (2015)',
       summary: '把对抗脆弱性解释为高维输入上的线性行为，提出一次反向传播即可生成对抗样本的 FGSM，并展示对抗训练的效果。',
-      paper: 'https://arxiv.org/pdf/1412.6572'
+      paper: 'https://arxiv.org/pdf/1412.6572',
+      md: 'paper-reading-notes/2015-Goodfellow-FGSM.md'  // 站内阅读的 Markdown
     }
   ];
 
-  /* 备注：原来的 PROJECTS / NOTES 示例占位条目已经移除；
-     现在不再需要手动维护项目/论文列表。 */
-
-  /* ---------- 小工具 ---------- */
+  /* ---------- 基础工具 ---------- */
   function esc(v) {
     return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -757,7 +951,9 @@
   }
 
   function encodePath(p) {
-    return p.split('/').map(function (seg) { return encodeURIComponent(seg); }).join('/');
+    return String(p || '').split('/').map(function (seg) {
+      return encodeURIComponent(seg);
+    }).join('/');
   }
 
   function repoUrl(kind, path) {
@@ -766,226 +962,225 @@
       encodeURIComponent(REPO.branch) + '/' + encodePath(path);
   }
 
-  function projectHref(dir) {
+  function repoHomeUrl() {
+    return 'https://github.com/' + encodeURIComponent(REPO.owner) + '/' + encodeURIComponent(REPO.name);
+  }
+
+  function projectTreeUrl(dir) {
     return repoUrl('tree', 'projects/' + dir);
   }
 
-  function noteHref(path) {
-    return repoUrl('blob', path);
+  function mdUrl(path) {
+    return './' + encodePath(path);
   }
 
-  function prettify(name) {
-    return String(name || '')
-      .replace(/[-_]+/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim()
-      .replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+  function normalizeText(s) {
+    return String(s || '').replace(/\s+/g, ' ').trim();
   }
 
-  const EXT_LABELS = {
-    py: 'Python', html: 'HTML', js: 'JavaScript', ts: 'TypeScript', jsx: 'React', tsx: 'React',
-    css: 'CSS', bat: 'Batch', sh: 'Shell', json: 'JSON', sql: 'SQL', java: 'Java', go: 'Go',
-    rs: 'Rust', c: 'C', cpp: 'C++', md: 'Markdown', txt: 'Text', yml: 'YAML', yaml: 'YAML',
-    vue: 'Vue', png: 'Image', jpg: 'Image', gif: 'Image'
-  };
+  /* ---------- 项目介绍的兜底模板与 GitHub 链接 ---------- */
+  function buildProjectTemplate(p) {
+    const tree = projectTreeUrl(p.dir);
+    const tags = (p.tags && p.tags.length)
+      ? p.tags.map(function (t) { return '`' + t + '`'; }).join('、')
+      : '（未填写）';
+    return [
+      '# ' + (p.title || p.dir),
+      '',
+      '> 这个项目还没有独立的介绍笔记，以下内容由网站自动生成。',
+      '',
+      '## 项目简介',
+      '',
+      p.desc || '（暂无简介）',
+      '',
+      '## 技术标签',
+      '',
+      tags,
+      '',
+      '## 代码与仓库',
+      '',
+      '- [GitHub 项目目录](' + tree + ')',
+      '- [GitHub 仓库](' + repoHomeUrl() + ')'
+    ].join('\n');
+  }
 
-  function deriveTags(files) {
-    const counts = {};
-    (files || []).forEach(function (path) {
-      const base = path.split('/').pop() || '';
-      const dot = base.lastIndexOf('.');
-      if (dot <= 0) return;
-      const ext = base.slice(dot + 1).toLowerCase();
-      const label = EXT_LABELS[ext];
-      if (!label) return;
-      counts[label] = (counts[label] || 0) + 1;
+  function ensureProjectLinks(md, p) {
+    const tree = projectTreeUrl(p.dir);
+    if (md && md.indexOf(tree) >= 0) return md;
+    return (md || '').replace(/\s*$/, '') +
+      '\n\n## 代码与仓库\n\n' +
+      '- [GitHub 项目目录](' + tree + ')\n' +
+      '- [GitHub 仓库](' + repoHomeUrl() + ')\n';
+  }
+
+  /* ---------- Markdown 文件读取（站内相对路径） ----------
+     注意：通过 fetch 读取 Markdown，页面需经 HTTP(S) 提供；
+     GitHub Pages 正常，直接双击本地 .html 会被浏览器拦截本地 fetch。 */
+  const markdownCache = new Map();
+
+  function fetchMarkdown(path) {
+    if (!path) return Promise.resolve('');
+    if (markdownCache.has(path)) return markdownCache.get(path);
+    const promise = fetch(mdUrl(path), { cache: 'no-cache' }).then(function (res) {
+      if (!res.ok) throw new Error('Markdown load failed: ' + res.status);
+      return res.text();
     });
-    return Object.keys(counts)
-      .sort(function (a, b) { return counts[b] - counts[a]; })
-      .slice(0, 3);
+    markdownCache.set(path, promise);
+    promise.catch(function () { markdownCache.delete(path); });
+    return promise;
   }
 
-  function pickProjectEntry(rootFiles) {
-    const files = (rootFiles || []).slice();
-    const lower = function (s) { return s.toLowerCase(); };
-    let hit = files.find(function (f) { return lower(f) === 'readme.md'; });
-    if (hit) return hit;
-    hit = files.find(function (f) { return lower(f) === 'index.md'; });
-    if (hit) return hit;
-    const mds = files
-      .filter(function (f) { return /\.md$/i.test(f); })
-      .sort(function (a, b) { return a.length - b.length || a.localeCompare(b); });
-    if (mds.length) return mds[0];
-    hit = files.find(function (f) { return lower(f) === 'index.html'; });
-    return hit || null;
+  /* ---------- 阅读组件按需加载（首屏不加载 marked / KaTeX / highlight.js） ---------- */
+  const scriptCache = {};
+  const styleCache = {};
+  let readerDepsPromise = null;
+
+  function loadScript(src) {
+    if (scriptCache[src]) return scriptCache[src];
+    scriptCache[src] = new Promise(function (resolve, reject) {
+      const el = document.createElement('script');
+      el.src = src;
+      el.async = true;
+      el.onload = function () { resolve(); };
+      el.onerror = function () {
+        delete scriptCache[src];
+        reject(new Error('脚本加载失败：' + src));
+      };
+      document.head.appendChild(el);
+    });
+    return scriptCache[src];
   }
 
-  function deriveNoteTitle(path) {
-    const name = path.split('/').pop().replace(/\.md$/i, '');
-    return prettify(name);
+  function loadStyle(href) {
+    if (styleCache[href]) return styleCache[href];
+    styleCache[href] = new Promise(function (resolve, reject) {
+      const el = document.createElement('link');
+      el.rel = 'stylesheet';
+      el.href = href;
+      el.onload = function () { resolve(); };
+      el.onerror = function () {
+        delete styleCache[href];
+        reject(new Error('样式加载失败：' + href));
+      };
+      document.head.appendChild(el);
+    });
+    return styleCache[href];
   }
 
-  /* ---------- 从 README / Markdown 里提取标题、摘要、论文链接 ---------- */
-  function stripFrontMatter(text) {
-    return String(text || '')
-      .replace(/^\uFEFF/, '')
-      .replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, '');
-  }
-
-  function cleanInline(s) {
-    return String(s || '')
-      .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
-      .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-      .replace(/[*_`]/g, '')
-      .replace(/\s+/g, ' ')
-      .trim();
-  }
-
-  function clip(s, max) {
-    s = String(s || '');
-    return s.length > max ? s.slice(0, max - 1) + '…' : s;
-  }
-
-  function extractTitle(text, fallback) {
-    let m = text.match(/^#\s+(.+?)\s*#*\s*$/m);
-    if (!m) m = text.match(/^\s*[-*]?\s*\*\*标题\*\*\s*[：:]\s*(.+?)\s*$/m);
-    if (!m) m = text.match(/^\s*[-*]?\s*标题\s*[：:]\s*(.+?)\s*$/m);
-    return m ? cleanInline(m[1]) : fallback;
-  }
-
-  function withYear(title, path) {
-    const m = path.match(/(?:^|\/)(\d{4})-/);
-    if (m && title && title.indexOf(m[1]) < 0) return title + ' (' + m[1] + ')';
-    return title;
-  }
-
-  function isSkippableLine(t) {
-    return /^(\||>|[-*+]\s|\d+\.\s|!\[|<\/?[a-zA-Z]|\$\$|---+$)/.test(t) ||
-      /^```/.test(t);
-  }
-
-  function proseBlocks(lines, start, stopAtHeading) {
-    const blocks = [];
-    let cur = [];
-    let inFence = false;
-    for (let i = start || 0; i < lines.length; i++) {
-      const t = lines[i].trim();
-      if (/^```/.test(t)) {
-        inFence = !inFence;
-        if (cur.length) { blocks.push(cur.join(' ')); cur = []; }
-        continue;
+  function ensureReaderDeps() {
+    if (readerDepsPromise) return readerDepsPromise;
+    readerDepsPromise = Promise.all([
+      loadStyle('assets/vendor/katex/katex.min.css'),
+      loadStyle('assets/vendor/highlight/github.min.css'),
+      loadScript('assets/vendor/marked/marked.min.js'),
+      loadScript('assets/vendor/katex/katex.min.js'),
+      loadScript('assets/vendor/highlight/highlight.min.js')
+    ]).then(function () {
+      return loadScript('assets/vendor/katex/auto-render.min.js');
+    }).then(function () {
+      if (!window.marked || !window.katex || !window.hljs || !window.renderMathInElement) {
+        throw new Error('阅读组件未就绪');
       }
-      if (inFence) continue;
-      if (/^#{1,6}\s/.test(t)) {
-        if (cur.length) { blocks.push(cur.join(' ')); cur = []; }
-        if (stopAtHeading) break;
-        continue;
-      }
-      if (!t) {
-        if (cur.length) { blocks.push(cur.join(' ')); cur = []; }
-        continue;
-      }
-      if (isSkippableLine(t)) {
-        if (cur.length) { blocks.push(cur.join(' ')); cur = []; }
-        continue;
-      }
-      cur.push(t);
+    }).catch(function (err) {
+      readerDepsPromise = null;
+      throw err;
+    });
+    return readerDepsPromise;
+  }
+
+  /* ---------- Markdown 中相对路径的处理 ---------- */
+  function resolveRelative(basePath, rel) {
+    if (!rel) return rel;
+    const value = String(rel).trim();
+    if (/^[a-z][a-z0-9+.-]*:/i.test(value) || value.indexOf('//') === 0 ||
+        value.charAt(0) === '/' || value.charAt(0) === '#') {
+      return value;
     }
-    if (cur.length) blocks.push(cur.join(' '));
-    return blocks.filter(function (b) { return b && b.trim(); });
+    const baseDir = basePath ? basePath.slice(0, basePath.lastIndexOf('/') + 1) : '';
+    const parts = (baseDir + value).split('/');
+    const out = [];
+    parts.forEach(function (seg) {
+      if (!seg || seg === '.') return;
+      if (seg === '..') { out.pop(); return; }
+      out.push(seg);
+    });
+    return './' + out.join('/');
   }
 
-  function extractPaperUrl(text) {
-    const urls = String(text || '').match(/https?:\/\/[^\s)\]>"']+/g) || [];
-    const hosts = ['arxiv.org', 'doi.org', 'proceedings.mlr.press', 'dl.acm.org',
-      'openreview.net', 'aclweb.org', 'ieeexplore.ieee.org', 'link.springer.com',
-      'sciencedirect.com', 'papers.nips.cc', 'openaccess.thecvf.com', 'nature.com',
-      'science.org'];
-    for (let i = 0; i < urls.length; i++) {
-      for (let j = 0; j < hosts.length; j++) {
-        if (urls[i].indexOf(hosts[j]) >= 0) {
-          return urls[i].replace(/[.,;]+$/, '');
-        }
-      }
+  function prepareReaderDom(root, basePath, title) {
+    // 如果 Markdown 的首个 H1 与弹层标题相同，避免标题重复
+    const first = root.firstElementChild;
+    if (first && first.tagName === 'H1' && normalizeText(first.textContent) === normalizeText(title)) {
+      first.parentNode.removeChild(first);
     }
-    return '';
+
+    root.querySelectorAll('img').forEach(function (img) {
+      const src = img.getAttribute('src');
+      if (src) img.setAttribute('src', resolveRelative(basePath, src));
+      img.setAttribute('loading', 'lazy');
+      img.setAttribute('decoding', 'async');
+    });
+
+    root.querySelectorAll('a[href]').forEach(function (a) {
+      let href = a.getAttribute('href');
+      if (!href) return;
+      if (/^\s*javascript:/i.test(href)) {
+        a.removeAttribute('href');
+        return;
+      }
+      if (href.charAt(0) === '#') return;
+      href = resolveRelative(basePath, href);
+      a.setAttribute('href', href);
+      if (/^https?:/i.test(href)) {
+        a.setAttribute('target', '_blank');
+        a.setAttribute('rel', 'noopener');
+      }
+    });
+
+    // 宽表格横向滚动
+    root.querySelectorAll('table').forEach(function (table) {
+      if (table.parentElement && table.parentElement.classList.contains('md-table-wrap')) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'md-table-wrap';
+      table.parentNode.insertBefore(wrap, table);
+      wrap.appendChild(table);
+    });
+
+    // 公式（$...$、$$...$$、\(...\)、\[...\]），代码块内不处理
+    if (window.renderMathInElement) {
+      window.renderMathInElement(root, {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '$', right: '$', display: false },
+          { left: '\\(', right: '\\)', display: false },
+          { left: '\\[', right: '\\]', display: true }
+        ],
+        throwOnError: false,
+        ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option']
+      });
+    }
+
+    // 代码高亮
+    if (window.hljs) {
+      root.querySelectorAll('pre code').forEach(function (code) {
+        try { window.hljs.highlightElement(code); } catch (e) {}
+      });
+    }
   }
 
-  function rawUrl(path) {
-    return 'https://raw.githubusercontent.com/' + encodeURIComponent(REPO.owner) + '/' +
-      encodeURIComponent(REPO.name) + '/' + encodeURIComponent(REPO.branch) + '/' + encodePath(path);
-  }
-
-  async function enrichProject(p) {
-    const meta = projectMeta[p.dir];
-    const needTitle = !meta || !meta.title;
-    const needDesc = !meta || !meta.desc;
-    if ((!needTitle && !needDesc) || !p.entry || !/\.md$/i.test(p.entry)) return;
-    try {
-      const res = await fetch(rawUrl('projects/' + p.dir + '/' + p.entry));
-      if (!res.ok) return;
-      const text = stripFrontMatter(await res.text());
-      const lines = text.split(/\r?\n/);
-      if (needTitle) {
-        const title = extractTitle(text, '');
-        if (title) p.title = title;
-      }
-      if (needDesc) {
-        const blocks = proseBlocks(lines, 0, false);
-        if (blocks[0]) p.desc = clip(blocks[0], 110);
-      }
-    } catch (e) {}
-  }
-
-  async function enrichNote(n) {
-    const meta = noteMeta[n.path];
-    const needTitle = !meta || !meta.title;
-    const needSummary = !meta || !meta.summary;
-    const needPaper = !meta || !meta.paper;
-    if (!needTitle && !needSummary && !needPaper) return;
-    try {
-      const res = await fetch(rawUrl(n.path));
-      if (!res.ok) return;
-      const text = stripFrontMatter(await res.text());
-      const lines = text.split(/\r?\n/);
-      if (needTitle) {
-        const title = extractTitle(text, '');
-        if (title) n.title = withYear(title, n.path);
-      }
-      if (needSummary) {
-        let idx = -1;
-        for (let i = 0; i < lines.length; i++) {
-          if (/^#{2,6}\s+.*(核心思路|核心贡献|核心观点)/.test(lines[i].trim())) {
-            idx = i;
-            break;
-          }
-        }
-        let summary = '';
-        if (idx >= 0) summary = proseBlocks(lines, idx + 1, true)[0] || '';
-        if (!summary) summary = proseBlocks(lines, 0, false)[0] || '';
-        if (summary) n.summary = clip(summary, 120);
-      }
-      if (needPaper) {
-        const paper = extractPaperUrl(text);
-        if (paper) n.paper = paper;
-      }
-    } catch (e) {}
-  }
-
-  /* ---------- 渲染 ---------- */
-  function renderProjects(projects) {
+  /* ---------- 渲染卡片 ---------- */
+  function renderProjects() {
     const list = document.getElementById('projects-list');
-    if (!projects || !projects.length) {
+    if (!PROJECTS.length) {
       list.innerHTML = '<li class="empty">暂无项目</li>';
       return;
     }
-    list.innerHTML = projects.map(function (p) {
-      const href = projectHref(p.dir);
+    list.innerHTML = PROJECTS.map(function (p) {
       return (
-        '<li class="card">' +
+        '<li class="card" data-kind="project" data-dir="' + esc(p.dir) + '">' +
           '<div class="card-head">' +
-            '<h3 class="card-title"><a href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(p.title) + '</a></h3>' +
-            '<a class="card-link" href="' + esc(href) + '" target="_blank" rel="noopener">↗</a>' +
+            '<h3 class="card-title"><button type="button" aria-haspopup="dialog">' + esc(p.title) + '</button></h3>' +
+            '<button type="button" class="card-link" aria-label="阅读项目介绍" aria-haspopup="dialog" title="阅读项目介绍">↗</button>' +
           '</div>' +
           (p.desc ? '<p class="card-desc">' + esc(p.desc) + '</p>' : '') +
           (p.tags && p.tags.length
@@ -996,20 +1191,19 @@
     }).join('');
   }
 
-  function renderNotes(notes) {
+  function renderNotes() {
     const list = document.getElementById('notes-list');
-    if (!notes || !notes.length) {
+    if (!NOTES.length) {
       list.innerHTML = '<li class="empty">暂无论文笔记</li>';
       return;
     }
-    list.innerHTML = notes.map(function (n) {
-      const href = noteHref(n.path);
+    list.innerHTML = NOTES.map(function (n) {
       return (
-        '<li class="card">' +
-          '<h3 class="card-title"><a href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(n.title) + '</a></h3>' +
+        '<li class="card" data-kind="note" data-md="' + esc(n.md) + '">' +
+          '<h3 class="card-title"><button type="button" aria-haspopup="dialog">' + esc(n.title) + '</button></h3>' +
           (n.summary ? '<p class="card-desc">' + esc(n.summary) + '</p>' : '') +
           '<div class="note-links">' +
-            '<a href="' + esc(href) + '" target="_blank" rel="noopener">笔记 ↗</a>' +
+            '<button type="button" aria-haspopup="dialog">笔记 ↗</button>' +
             (n.paper ? '<span class="sep">·</span><a href="' + esc(n.paper) + '" target="_blank" rel="noopener">原文 ↗</a>' : '') +
           '</div>' +
         '</li>'
@@ -1017,79 +1211,86 @@
     }).join('');
   }
 
-  /* ---------- 从 GitHub 仓库实时扫描真实文件 ---------- */
-  const projectMeta = {};
-  FALLBACK_PROJECTS.forEach(function (p) { projectMeta[p.dir] = p; });
-  const noteMeta = {};
-  FALLBACK_NOTES.forEach(function (n) { noteMeta[n.path] = n; });
+  /* ---------- 站内阅读弹层 ---------- */
+  const reader = document.getElementById('reader');
+  const readerBody = document.getElementById('reader-body');
+  const readerTitle = document.getElementById('reader-title');
+  const readerKicker = document.getElementById('reader-kicker');
+  const readerClose = document.getElementById('reader-close');
+  let lastFocused = null;
+  let readerToken = 0;
 
-  function buildContentFromTree(paths) {
-    // 收集 projects/<目录>/... 下的所有文件，以及每个项目根目录的文件
-    const dirs = {};
-    const notePaths = [];
-    paths.forEach(function (path) {
-      if (path.indexOf('projects/') === 0) {
-        const rest = path.slice('projects/'.length);
-        const slash = rest.indexOf('/');
-        if (slash < 1) return;
-        const dir = rest.slice(0, slash);
-        const sub = rest.slice(slash + 1);
-        if (!dirs[dir]) dirs[dir] = { rootFiles: [], allFiles: [] };
-        dirs[dir].allFiles.push(sub);
-        if (sub.indexOf('/') < 0) dirs[dir].rootFiles.push(sub);
-      } else if (path.indexOf('paper-reading-notes/') === 0 && /\.md$/i.test(path)) {
-        notePaths.push(path);
-      }
-    });
-
-    const projects = Object.keys(dirs)
-      .sort(function (a, b) { return a.localeCompare(b); })
-      .map(function (dir) {
-        const info = dirs[dir];
-        const entry = pickProjectEntry(info.rootFiles);
-        const meta = projectMeta[dir] || {};
-        return {
-          dir: dir,
-          entry: entry,
-          title: meta.title || prettify(dir),
-          desc: meta.desc || (entry ? '入口：' + entry : '项目目录：projects/' + dir + '/'),
-          tags: meta.tags && meta.tags.length ? meta.tags : deriveTags(info.allFiles)
-        };
-      });
-
-    const notes = notePaths
-      .sort(function (a, b) { return b.localeCompare(a); })
-      .map(function (path) {
-        const meta = noteMeta[path] || {};
-        return {
-          path: path,
-          title: meta.title || deriveNoteTitle(path),
-          summary: meta.summary || '',
-          paper: meta.paper || ''
-        };
-      });
-
-    return { projects: projects, notes: notes };
+  function showReaderError(message) {
+    readerBody.innerHTML = '<p class="reader-error">' + esc(message) + '</p>';
   }
 
-  async function refreshContent() {
-    const api = 'https://api.github.com/repos/' + encodeURIComponent(REPO.owner) + '/' +
-      encodeURIComponent(REPO.name) + '/git/trees/' + encodeURIComponent(REPO.branch) + '?recursive=1';
-    const res = await fetch(api, { headers: { Accept: 'application/vnd.github+json' } });
-    if (!res.ok) throw new Error('GitHub API ' + res.status);
-    const data = await res.json();
-    if (!data || !Array.isArray(data.tree)) throw new Error('Invalid tree');
-    const paths = data.tree
-      .filter(function (t) { return t.type === 'blob' && t.path; })
-      .map(function (t) { return t.path; });
-    const content = buildContentFromTree(paths);
-    renderProjects(content.projects);
-    renderNotes(content.notes);
-    await Promise.all(
-      content.projects.map(enrichProject).concat(content.notes.map(enrichNote))
-    );
-    renderProjects(content.projects);
-    renderNotes(content.notes);
+  function renderReaderMarkdown(markdown, basePath, token, title) {
+    if (token !== readerToken) return;
+    const html = window.marked.parse(markdown || '');
+    readerBody.innerHTML = '<div class="md">' + html + '</div>';
+    const root = readerBody.querySelector('.md');
+    if (root) prepareReaderDom(root, basePath, title);
+    readerBody.scrollTop = 0;
+  }
+
+  function openReader(kind, item) {
+    if (!reader || !readerBody) return;
+    lastFocused = document.activeElement;
+    readerToken += 1;
+    const token = readerToken;
+    reader.hidden = false;
+    document.body.classList.add('reader-open');
+    readerKicker.textContent = kind === 'project' ? '项目介绍' : '论文阅读笔记';
+    readerTitle.textContent = (item && item.title) || '';
+    readerBody.innerHTML = '<p class="reader-loading">正在加载阅读组件…</p>';
+    readerBody.scrollTop = 0;
+    if (readerClose) readerClose.focus();
+
+    ensureReaderDeps().then(function () {
+      if (token !== readerToken) return;
+      if (kind === 'project') {
+        const mdPath = item.md || '';
+        if (!mdPath) {
+          renderReaderMarkdown(ensureProjectLinks(buildProjectTemplate(item), item), '', token, item.title);
+          return;
+        }
+        return fetchMarkdown(mdPath).then(function (md) {
+          if (token !== readerToken) return;
+          const text = String(md || '').trim();
+          if (!text) {
+            renderReaderMarkdown(ensureProjectLinks(buildProjectTemplate(item), item), '', token, item.title);
+            return;
+          }
+          renderReaderMarkdown(ensureProjectLinks(md, item), mdPath, token, item.title);
+        }).catch(function () {
+          if (token !== readerToken) return;
+          renderReaderMarkdown(ensureProjectLinks(buildProjectTemplate(item), item), '', token, item.title);
+        });
+      }
+      return fetchMarkdown(item.md).then(function (md) {
+        if (token !== readerToken) return;
+        if (!String(md || '').trim()) {
+          showReaderError('这篇笔记的 Markdown 文件是空的。');
+          return;
+        }
+        renderReaderMarkdown(md, item.md, token, item.title);
+      }).catch(function () {
+        if (token !== readerToken) return;
+        showReaderError('这篇笔记的 Markdown 文件没有找到：' + (item.md || '（未配置路径）'));
+      });
+    }).catch(function () {
+      if (token !== readerToken) return;
+      showReaderError('阅读组件加载失败，请检查网络后重试。');
+    });
+  }
+
+  function closeReader() {
+    if (!reader || reader.hidden) return;
+    reader.hidden = true;
+    readerToken += 1;
+    document.body.classList.remove('reader-open');
+    readerBody.innerHTML = '';
+    if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
   }
 
   /* ---------- 基础信息渲染 ---------- */
@@ -1099,12 +1300,50 @@
   document.getElementById('footer-github').href = SITE.github;
   document.getElementById('footer-updated').textContent = SITE.updated;
 
-  /* 先用真实兜底清单渲染，再异步扫描仓库最新文件 */
-  renderProjects(FALLBACK_PROJECTS);
-  renderNotes(FALLBACK_NOTES);
-  refreshContent().catch(function () {
-    // 网络不可用或 API 限流时，继续展示真实兜底清单
+  renderProjects();
+  renderNotes();
+
+  /* ---------- 点击卡片 / 标题 / 箭头 / 笔记 → 站内阅读 ---------- */
+  document.addEventListener('click', function (event) {
+    if (!event.target || typeof event.target.closest !== 'function') return;
+    if (event.target.closest('a')) return;
+    const card = event.target.closest('.card[data-kind]');
+    if (!card) return;
+    const kind = card.getAttribute('data-kind');
+    if (kind === 'project') {
+      const dir = card.getAttribute('data-dir');
+      const project = PROJECTS.find(function (p) { return p.dir === dir; });
+      if (project) openReader('project', project);
+    } else if (kind === 'note') {
+      const md = card.getAttribute('data-md');
+      const note = NOTES.find(function (n) { return n.md === md; });
+      if (note) openReader('note', note);
+    }
   });
+
+  if (reader) {
+    reader.addEventListener('click', function (event) {
+      if (event.target === reader) closeReader();
+    });
+    if (readerClose) readerClose.addEventListener('click', closeReader);
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && !reader.hidden) closeReader();
+    });
+  }
+
+  /* 支持 ?note=paper-reading-notes/xxx.md 直接打开阅读窗（方便分享与测试） */
+  (function openReaderFromQuery() {
+    let path = '';
+    try {
+      path = new URLSearchParams(window.location.search).get('note') || '';
+    } catch (e) {}
+    if (!path) return;
+    path = path.replace(/^\.\//, '');
+    const note = NOTES.find(function (n) { return n.md === path; });
+    if (note) { openReader('note', note); return; }
+    const project = PROJECTS.find(function (p) { return p.md === path || p.dir === path; });
+    if (project) openReader('project', project);
+  })();
 
   /* ============================================================
      飘动的竹叶：少量竹叶在全页背景里缓慢漂浮
@@ -1172,6 +1411,8 @@
     let currentSrc = '';
     let rafId = 0;
     let running = false;
+    let lastRender = 0;
+    const FRAME_MS = 80; // 约 12.5fps：降低背景熊猫的重绘频率
 
     const s = {
       x: 0, y: 0,
@@ -1381,10 +1622,22 @@
 
     function frame(now) {
       if (!running) return;
-      const dt = Math.min(0.05, (now - s.last) / 1000);
+      rafId = requestAnimationFrame(frame);
+
+      // 站内阅读弹层打开时暂停背景更新（弹层关闭后恢复）
+      if (document.body.classList.contains('reader-open')) {
+        s.last = now;
+        return;
+      }
+
+      // 用 rAF 节流：只在约 12.5fps 时更新位置，避免每帧重绘
+      if (now - lastRender < FRAME_MS) return;
+      lastRender = now;
+
+      const dt = Math.min(0.12, (now - s.last) / 1000);
       s.last = now;
 
-      if (s.measureDue || now - s.lastMeasure > 400) measure();
+      if (s.measureDue || now - s.lastMeasure > 600) measure();
 
       if (s.mode === 'idle') {
         if (now >= s.modeUntil) enterWalk(now);
@@ -1392,13 +1645,13 @@
         if (now >= s.modeUntil) enterIdle(now);
         else step(dt, now);
       }
-      rafId = requestAnimationFrame(frame);
     }
 
     function start() {
       if (reduced || running) return;
       running = true;
       s.last = performance.now();
+      lastRender = 0;
       s.mode = 'idle';
       s.modeUntil = s.last + 1400;
       setSprite('idle');
@@ -1479,6 +1732,16 @@
       if (reduced && !isFree(s.x, s.y)) place();
       apply();
     }, { passive: true });
+
+    // 页面不可见时暂停熊猫与飘叶动画
+    document.addEventListener('visibilitychange', function () {
+      document.documentElement.classList.toggle('page-hidden', document.hidden);
+      if (document.hidden) {
+        stop();
+      } else if (!reduced && !running) {
+        start();
+      }
+    });
 
     init();
   })();
