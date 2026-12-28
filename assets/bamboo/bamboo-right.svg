@@ -1,0 +1,128 @@
+<svg class="bamboo-right" viewBox="0 0 160 900" preserveAspectRatio="xMaxYMax slice"
+       xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <defs><path id="leafR" d="M0 0 C 10 -9, 34 -14, 56 -9 C 40 -1, 18 5, 0 0 Z"/></defs>
+<g transform="translate(160 0) scale(-1 1)">
+<g opacity="0.18" stroke="#c8dfc4" stroke-linecap="round">
+  <g fill="none">
+    <path d="M119.9 897.5 Q117.1 825.0 113.8 752.5" stroke-width="7.8"/>
+    <path d="M113.6 747.5 Q110.0 675.0 106.0 602.5" stroke-width="7.2"/>
+    <path d="M105.7 597.5 Q101.6 525.0 99.0 452.5" stroke-width="6.8"/>
+    <path d="M98.8 447.5 Q96.4 375.0 96.9 302.5" stroke-width="6.2"/>
+    <path d="M96.9 297.5 Q97.7 225.0 99.9 152.5" stroke-width="5.8"/>
+    <path d="M142.2 897.5 Q145.4 846.2 148.2 795.0" stroke-width="4.9"/>
+    <path d="M148.5 790.0 Q151.3 738.8 153.3 687.5" stroke-width="4.8"/>
+    <path d="M153.5 682.5 Q155.3 631.2 156.2 580.0" stroke-width="4.7"/>
+    <path d="M156.3 575.0 Q157.0 523.8 157.0 472.5" stroke-width="4.6"/>
+    <path d="M157.0 467.5 Q156.9 416.2 156.4 365.0" stroke-width="4.4"/>
+    <path d="M156.4 360.0 Q155.9 308.8 155.4 257.5" stroke-width="4.3"/>
+    <path d="M155.3 252.5 Q154.9 201.2 154.5 150.0" stroke-width="4.2"/>
+    <path d="M154.5 145.0 Q154.2 93.8 154.0 42.5" stroke-width="4.1"/>
+    <path d="M105.3 750.4 L122.0 749.6" stroke-width="2.2" opacity="0.8"/>
+    <path d="M97.9 600.4 L113.8 599.6" stroke-width="2.2" opacity="0.8"/>
+    <path d="M91.4 450.3 L106.4 449.7" stroke-width="2.2" opacity="0.8"/>
+    <path d="M89.8 300.0 L104.0 300.0" stroke-width="2.2" opacity="0.8"/>
+    <path d="M142.2 792.2 L154.5 792.8" stroke-width="2.2" opacity="0.8"/>
+    <path d="M147.3 684.8 L159.4 685.2" stroke-width="2.2" opacity="0.8"/>
+    <path d="M150.3 577.4 L162.2 577.6" stroke-width="2.2" opacity="0.8"/>
+    <path d="M151.2 470.0 L162.8 470.0" stroke-width="2.2" opacity="0.8"/>
+    <path d="M150.7 362.6 L162.1 362.4" stroke-width="2.2" opacity="0.8"/>
+    <path d="M149.8 255.1 L161.0 254.9" stroke-width="2.2" opacity="0.8"/>
+    <path d="M149.0 147.5 L160.0 147.5" stroke-width="2.2" opacity="0.8"/>
+  </g>
+  <g fill="#c8dfc4" stroke="none">
+    <use href="#leafR" transform="translate(105.9 600.0) rotate(-30) scale(0.72)"/>
+    <use href="#leafR" transform="translate(105.9 600.0) rotate(200) scale(0.7)"/>
+    <use href="#leafR" transform="translate(98.9 450.0) rotate(20) scale(0.7)"/>
+    <use href="#leafR" transform="translate(98.9 450.0) rotate(160) scale(0.68)"/>
+    <use href="#leafR" transform="translate(96.9 300.0) rotate(-25) scale(0.65)"/>
+    <use href="#leafR" transform="translate(96.9 300.0) rotate(190) scale(0.66)"/>
+    <use href="#leafR" transform="translate(156.2 577.5) rotate(195) scale(0.62)"/>
+    <use href="#leafR" transform="translate(156.2 577.5) rotate(150) scale(0.6)"/>
+    <use href="#leafR" transform="translate(156.4 362.5) rotate(180) scale(0.62)"/>
+    <use href="#leafR" transform="translate(156.4 362.5) rotate(210) scale(0.6)"/>
+    <use href="#leafR" transform="translate(154.5 147.5) rotate(190) scale(0.58)"/>
+  </g>
+</g>
+<g opacity="0.25" stroke="#c8dfc4" stroke-linecap="round">
+  <g fill="none">
+    <path d="M22.3 897.5 Q27.9 843.8 33.1 790.0" stroke-width="16.7"/>
+    <path d="M33.6 785.0 Q38.8 731.2 42.8 677.5" stroke-width="16.1"/>
+    <path d="M43.2 672.5 Q47.1 618.8 49.7 565.0" stroke-width="15.4"/>
+    <path d="M50.0 560.0 Q52.5 506.2 53.9 452.5" stroke-width="14.8"/>
+    <path d="M54.1 447.5 Q55.5 393.8 56.3 340.0" stroke-width="14.2"/>
+    <path d="M56.4 335.0 Q57.2 281.2 57.9 227.5" stroke-width="13.6"/>
+    <path d="M58.0 222.5 Q58.8 168.8 59.8 115.0" stroke-width="12.9"/>
+    <path d="M59.9 110.0 Q60.9 56.2 61.9 2.5" stroke-width="12.3"/>
+    <path d="M61.8 897.5 Q56.7 840.0 52.2 782.5" stroke-width="12.8"/>
+    <path d="M51.8 777.5 Q47.4 720.0 44.4 662.5" stroke-width="12.2"/>
+    <path d="M44.2 657.5 Q41.4 600.0 40.1 542.5" stroke-width="11.8"/>
+    <path d="M40.0 537.5 Q38.8 480.0 38.5 422.5" stroke-width="11.2"/>
+    <path d="M38.5 417.5 Q38.2 360.0 38.1 302.5" stroke-width="10.8"/>
+    <path d="M38.0 297.5 Q37.9 240.0 37.4 182.5" stroke-width="10.2"/>
+    <path d="M37.3 177.5 Q36.8 120.0 36.0 62.5" stroke-width="9.8"/>
+    <path d="M88.1 897.5 Q91.9 835.7 95.2 773.9" stroke-width="9.8"/>
+    <path d="M95.4 768.9 Q98.7 707.1 100.7 645.4" stroke-width="9.4"/>
+    <path d="M100.9 640.4 Q102.8 578.6 103.5 516.8" stroke-width="8.9"/>
+    <path d="M103.6 511.8 Q104.2 450.0 104.1 388.2" stroke-width="8.5"/>
+    <path d="M104.1 383.2 Q104.0 321.4 103.7 259.6" stroke-width="8.1"/>
+    <path d="M103.7 254.6 Q103.5 192.9 103.6 131.1" stroke-width="7.6"/>
+    <path d="M103.6 126.1 Q103.7 64.3 104.0 2.5" stroke-width="7.2"/>
+    <path d="M17.5 786.0 L49.2 789.0" stroke-width="2.2" opacity="0.8"/>
+    <path d="M27.6 673.9 L58.3 676.1" stroke-width="2.2" opacity="0.8"/>
+    <path d="M35.0 561.8 L64.7 563.2" stroke-width="2.2" opacity="0.8"/>
+    <path d="M39.7 449.6 L68.3 450.4" stroke-width="2.2" opacity="0.8"/>
+    <path d="M42.5 337.3 L70.1 337.7" stroke-width="2.2" opacity="0.8"/>
+    <path d="M44.7 224.8 L71.2 225.2" stroke-width="2.2" opacity="0.8"/>
+    <path d="M47.1 112.3 L72.6 112.7" stroke-width="2.2" opacity="0.8"/>
+    <path d="M39.4 781.0 L64.6 779.0" stroke-width="2.2" opacity="0.8"/>
+    <path d="M32.1 660.6 L56.5 659.4" stroke-width="2.2" opacity="0.8"/>
+    <path d="M28.3 540.3 L51.8 539.7" stroke-width="2.2" opacity="0.8"/>
+    <path d="M27.1 420.1 L49.8 419.9" stroke-width="2.2" opacity="0.8"/>
+    <path d="M27.1 300.0 L49.0 300.0" stroke-width="2.2" opacity="0.8"/>
+    <path d="M26.8 180.1 L47.8 179.9" stroke-width="2.2" opacity="0.8"/>
+    <path d="M85.2 770.9 L105.4 772.0" stroke-width="2.2" opacity="0.8"/>
+    <path d="M91.0 642.5 L110.5 643.2" stroke-width="2.2" opacity="0.8"/>
+    <path d="M94.1 514.2 L112.9 514.4" stroke-width="2.2" opacity="0.8"/>
+    <path d="M95.0 385.7 L113.1 385.7" stroke-width="2.2" opacity="0.8"/>
+    <path d="M95.1 257.2 L112.4 257.1" stroke-width="2.2" opacity="0.8"/>
+    <path d="M95.3 128.6 L111.9 128.6" stroke-width="2.2" opacity="0.8"/>
+  </g>
+  <g fill="#c8dfc4" stroke="none">
+    <use href="#leafR" transform="translate(33.4 787.5) rotate(-30) scale(0.85)"/>
+    <use href="#leafR" transform="translate(33.4 787.5) rotate(195) scale(0.8)"/>
+    <use href="#leafR" transform="translate(43.0 675.0) rotate(18) scale(0.8)"/>
+    <use href="#leafR" transform="translate(43.0 675.0) rotate(162) scale(0.85)"/>
+    <use href="#leafR" transform="translate(49.9 562.5) rotate(-40) scale(0.8)"/>
+    <use href="#leafR" transform="translate(49.9 562.5) rotate(208) scale(0.75)"/>
+    <use href="#leafR" transform="translate(54.0 450.0) rotate(25) scale(0.85)"/>
+    <use href="#leafR" transform="translate(54.0 450.0) rotate(148) scale(0.8)"/>
+    <use href="#leafR" transform="translate(56.3 337.5) rotate(-18) scale(0.8)"/>
+    <use href="#leafR" transform="translate(56.3 337.5) rotate(188) scale(0.78)"/>
+    <use href="#leafR" transform="translate(58.0 225.0) rotate(38) scale(0.75)"/>
+    <use href="#leafR" transform="translate(58.0 225.0) rotate(158) scale(0.8)"/>
+    <use href="#leafR" transform="translate(59.8 112.5) rotate(-36) scale(0.72)"/>
+    <use href="#leafR" transform="translate(59.8 112.5) rotate(200) scale(0.74)"/>
+    <use href="#leafR" transform="translate(52.0 779.9) rotate(20) scale(0.8)"/>
+    <use href="#leafR" transform="translate(52.0 779.9) rotate(160) scale(0.78)"/>
+    <use href="#leafR" transform="translate(44.3 659.8) rotate(-28) scale(0.82)"/>
+    <use href="#leafR" transform="translate(44.3 659.8) rotate(198) scale(0.78)"/>
+    <use href="#leafR" transform="translate(40.0 539.6) rotate(12) scale(0.78)"/>
+    <use href="#leafR" transform="translate(40.0 539.6) rotate(172) scale(0.8)"/>
+    <use href="#leafR" transform="translate(38.5 420.4) rotate(-22) scale(0.8)"/>
+    <use href="#leafR" transform="translate(38.5 420.4) rotate(150) scale(0.76)"/>
+    <use href="#leafR" transform="translate(38.0 300.2) rotate(30) scale(0.74)"/>
+    <use href="#leafR" transform="translate(38.0 300.2) rotate(188) scale(0.76)"/>
+    <use href="#leafR" transform="translate(37.3 180.1) rotate(-30) scale(0.72)"/>
+    <use href="#leafR" transform="translate(95.3 771.3) rotate(190) scale(0.75)"/>
+    <use href="#leafR" transform="translate(95.3 771.3) rotate(120) scale(0.7)"/>
+    <use href="#leafR" transform="translate(100.8 642.6) rotate(205) scale(0.75)"/>
+    <use href="#leafR" transform="translate(100.8 642.6) rotate(95) scale(0.68)"/>
+    <use href="#leafR" transform="translate(103.5 513.9) rotate(165) scale(0.72)"/>
+    <use href="#leafR" transform="translate(103.5 513.9) rotate(110) scale(0.7)"/>
+    <use href="#leafR" transform="translate(104.1 386.1) rotate(185) scale(0.72)"/>
+    <use href="#leafR" transform="translate(104.1 386.1) rotate(130) scale(0.68)"/>
+    <use href="#leafR" transform="translate(103.7 257.4) rotate(200) scale(0.7)"/>
+  </g>
+</g>
+</g>
+  </svg>

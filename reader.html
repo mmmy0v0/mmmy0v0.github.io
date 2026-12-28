@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>站内阅读 · mmmy0v0</title>
+<meta name="description" content="mmmy0v0 的站内阅读页：项目介绍与论文笔记。">
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/vendor/highlight/github.min.css">
+<link rel="stylesheet" href="assets/css/reader.css">
+
+<!-- 阅读脚本放在依赖库之前：可先获取 Markdown，再等 DOMContentLoaded 时渲染 -->
+<script defer src="assets/js/site-data.js"></script>
+<script defer src="assets/js/reader.js"></script>
+<script defer src="assets/vendor/marked/marked.min.js"></script>
+<script defer src="assets/vendor/katex/katex.min.js"></script>
+<script defer src="assets/vendor/highlight/highlight.min.js"></script>
+<script defer src="assets/vendor/katex/auto-render.min.js"></script>
+</head>
+<body>
+
+<div class="reader-bamboo" aria-hidden="true">
+  <img class="bamboo-bottom" src="assets/bamboo/bamboo-bottom.svg" alt="" loading="lazy" decoding="async" fetchpriority="low">
+  <img class="bamboo-left" src="assets/bamboo/bamboo-left.svg" alt="" loading="lazy" decoding="async" fetchpriority="low">
+  <img class="bamboo-right" src="assets/bamboo/bamboo-right.svg" alt="" loading="lazy" decoding="async" fetchpriority="low">
+</div>
+
+<noscript>
+  <div class="reader-noscript">站内阅读需要启用 JavaScript。<a href="./">返回首页</a></div>
+</noscript>
+
+<main class="reader" aria-labelledby="reader-title">
+  <nav class="reader-topbar" aria-label="站点导航">
+    <a class="reader-brand" id="reader-brand" href="./">mmmy0v0</a>
+    <a class="reader-back" href="./">← 返回首页</a>
+  </nav>
+  <article class="reader-panel">
+    <header class="reader-head">
+      <span class="reader-kicker" id="reader-kicker"></span>
+      <h1 class="reader-title" id="reader-title"></h1>
+    </header>
+    <div class="reader-body" id="reader-body">
+      <p class="reader-loading">正在加载阅读内容…</p>
+    </div>
+  </article>
+</main>
+
+<img class="reader-panda" src="assets/panda/idle.png" alt="" aria-hidden="true"
+     width="120" height="120" loading="lazy" decoding="async" fetchpriority="low" draggable="false">
+
+</body>
+</html>
