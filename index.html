@@ -252,30 +252,54 @@
   .site-footer .meta { margin-top: 6px; opacity: 0.85; }
   .site-footer .credit { margin-top: 10px; font-size: 0.76rem; opacity: 0.62; }
 
-  /* ============ 站内阅读弹层 ============ */
-  body.reader-open { overflow: hidden; }
-  body.reader-open .leaf,
+  /* ============ 站内阅读页 ============ */
+  body.reader-mode .page,
+  body.reader-mode .site-footer { display: none; }
+  body.reader-mode .leaf,
   .page-hidden .leaf { animation-play-state: paused; }
 
   .reader[hidden] { display: none; }
   .reader {
-    position: fixed;
-    inset: 0;
-    z-index: 100;
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 1000px;
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 28px 24px 80px;
+  }
+  .reader-topbar {
     display: flex;
     align-items: center;
-    justify-content: center;
-    padding: 24px;
-    overflow: hidden;
-    background: rgba(247, 250, 248, 0.92);
+    justify-content: space-between;
+    gap: 16px;
+    max-width: 920px;
+    margin: 0 auto 22px;
+    padding: 0 4px;
+    font-size: 0.88rem;
   }
+  .reader-brand {
+    color: var(--ink);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+  }
+  .reader-brand:hover { color: var(--accent); }
+  .reader-back {
+    padding: 6px 12px;
+    color: var(--ink-2);
+    background: rgba(255, 255, 255, 0.62);
+    border: 1px solid var(--card-border);
+    border-radius: 999px;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.2s ease, border-color 0.2s ease;
+  }
+  .reader-back:hover { color: var(--accent); border-color: rgba(111, 155, 122, 0.38); }
   .reader-panel {
-    display: flex;
-    flex-direction: column;
-    width: min(920px, 100%);
-    min-width: 0;
-    max-width: 100%;
-    max-height: 88vh;
+    width: 100%;
+    max-width: 920px;
+    margin: 0 auto;
     overflow: hidden;
     background: rgba(255, 255, 255, 0.96);
     border: 1px solid var(--card-border);
@@ -283,48 +307,27 @@
     box-shadow: 0 24px 70px rgba(40, 70, 50, 0.18);
   }
   .reader-head {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 16px;
-    flex: 0 0 auto;
-    padding: 18px 26px 16px;
+    padding: 28px 34px 20px;
     background: rgba(247, 250, 248, 0.72);
     border-bottom: 1px solid rgba(150, 180, 160, 0.22);
   }
   .reader-kicker {
     display: block;
-    margin-bottom: 4px;
+    margin-bottom: 6px;
     color: var(--accent);
     font-size: 0.72rem;
     letter-spacing: 0.08em;
   }
-  .reader-heading { min-width: 0; }
   .reader-title {
     margin: 0;
-    font-size: 1.12rem;
+    font-size: 1.45rem;
     font-weight: 600;
-    line-height: 1.45;
+    line-height: 1.4;
     overflow-wrap: anywhere;
   }
-  .reader-close {
-    flex: 0 0 auto;
-    padding: 2px 0;
-    border: 0;
-    background: none;
-    color: var(--ink-2);
-    font: inherit;
-    font-size: 0.84rem;
-    cursor: pointer;
-  }
-  .reader-close:hover { color: var(--accent); }
-  .reader-close:focus { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
   .reader-body {
     min-width: 0;
-    padding: 24px 30px 34px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
+    padding: 26px 34px 42px;
   }
   .reader-loading,
   .reader-error { margin: 0; color: var(--ink-2); }
@@ -405,17 +408,12 @@
   }
 
   @media (max-width: 640px) {
-    .reader { padding: 0; }
-    .reader-panel {
-      width: 100%;
-      height: 100%;
-      max-height: none;
-      border: 0;
-      border-radius: 0;
-    }
-    .reader-head { padding: 16px 18px 12px; }
+    .reader { padding: 0 0 48px; }
+    .reader-topbar { margin-bottom: 14px; padding: 14px 18px 0; }
+    .reader-panel { border-left: 0; border-right: 0; border-radius: 0; }
+    .reader-head { padding: 20px 18px 14px; }
     .reader-body { padding: 18px 18px 28px; }
-    .reader-title { font-size: 1.02rem; }
+    .reader-title { font-size: 1.22rem; }
     .md h1 { font-size: 1.35rem; }
     .md h2 { font-size: 1.16rem; }
   }
@@ -424,7 +422,7 @@
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     .bg-floating { display: none; }
-    .anchors a, .card-link, .card-title a, .card-title button, .note-links a, .note-links button, .site-footer a { transition: none; }
+    .anchors a, .card-link, .card-title a, .card-title button, .note-links a, .note-links button, .site-footer a, .reader-brand, .reader-back { transition: none; }
   }
 </style>
 </head>
@@ -854,18 +852,19 @@
   <div class="meta">最后更新：<span id="footer-updated">2026-12-28</span></div>
 </footer>
 
-<!-- 站内阅读弹层：Markdown 渲染库在第一次打开笔记时按需加载 -->
-<div class="reader" id="reader" hidden role="dialog" aria-modal="true" aria-labelledby="reader-title">
-  <div class="reader-panel">
-    <div class="reader-head">
-      <div class="reader-heading">
-        <span class="reader-kicker" id="reader-kicker"></span>
-        <h2 class="reader-title" id="reader-title"></h2>
-      </div>
-      <button class="reader-close" id="reader-close" type="button" aria-label="关闭阅读窗">关闭 ✕</button>
-    </div>
-    <div class="reader-body" id="reader-body" tabindex="-1"></div>
+<!-- 站内阅读页：通过 ?note=... 或 ?project=... 打开，整页跳转而非弹窗 -->
+<div class="reader" id="reader" hidden aria-labelledby="reader-title">
+  <div class="reader-topbar">
+    <a class="reader-brand" id="reader-brand" href="./"></a>
+    <a class="reader-back" href="./">← 返回首页</a>
   </div>
+  <article class="reader-panel">
+    <header class="reader-head">
+      <span class="reader-kicker" id="reader-kicker"></span>
+      <h1 class="reader-title" id="reader-title"></h1>
+    </header>
+    <div class="reader-body" id="reader-body"></div>
+  </article>
 </div>
 
 <script>
@@ -972,6 +971,10 @@
 
   function mdUrl(path) {
     return './' + encodePath(path);
+  }
+
+  function readerHref(kind, value) {
+    return '?' + (kind === 'project' ? 'project=' : 'note=') + encodeURIComponent(value);
   }
 
   function normalizeText(s) {
@@ -1108,7 +1111,7 @@
   }
 
   function prepareReaderDom(root, basePath, title) {
-    // 如果 Markdown 的首个 H1 与弹层标题相同，避免标题重复
+    // 如果 Markdown 的首个 H1 与阅读页标题相同，避免标题重复
     const first = root.firstElementChild;
     if (first && first.tagName === 'H1' && normalizeText(first.textContent) === normalizeText(title)) {
       first.parentNode.removeChild(first);
@@ -1176,11 +1179,12 @@
       return;
     }
     list.innerHTML = PROJECTS.map(function (p) {
+      const href = readerHref('project', p.dir);
       return (
-        '<li class="card" data-kind="project" data-dir="' + esc(p.dir) + '">' +
+        '<li class="card" data-kind="project" data-href="' + esc(href) + '">' +
           '<div class="card-head">' +
-            '<h3 class="card-title"><button type="button" aria-haspopup="dialog">' + esc(p.title) + '</button></h3>' +
-            '<button type="button" class="card-link" aria-label="阅读项目介绍" aria-haspopup="dialog" title="阅读项目介绍">↗</button>' +
+            '<h3 class="card-title"><a href="' + esc(href) + '">' + esc(p.title) + '</a></h3>' +
+            '<a class="card-link" href="' + esc(href) + '" aria-label="阅读项目介绍" title="阅读项目介绍">→</a>' +
           '</div>' +
           (p.desc ? '<p class="card-desc">' + esc(p.desc) + '</p>' : '') +
           (p.tags && p.tags.length
@@ -1198,12 +1202,13 @@
       return;
     }
     list.innerHTML = NOTES.map(function (n) {
+      const href = readerHref('note', n.md);
       return (
-        '<li class="card" data-kind="note" data-md="' + esc(n.md) + '">' +
-          '<h3 class="card-title"><button type="button" aria-haspopup="dialog">' + esc(n.title) + '</button></h3>' +
+        '<li class="card" data-kind="note" data-href="' + esc(href) + '">' +
+          '<h3 class="card-title"><a href="' + esc(href) + '">' + esc(n.title) + '</a></h3>' +
           (n.summary ? '<p class="card-desc">' + esc(n.summary) + '</p>' : '') +
           '<div class="note-links">' +
-            '<button type="button" aria-haspopup="dialog">笔记 ↗</button>' +
+            '<a href="' + esc(href) + '">笔记 →</a>' +
             (n.paper ? '<span class="sep">·</span><a href="' + esc(n.paper) + '" target="_blank" rel="noopener">原文 ↗</a>' : '') +
           '</div>' +
         '</li>'
@@ -1211,13 +1216,12 @@
     }).join('');
   }
 
-  /* ---------- 站内阅读弹层 ---------- */
+  /* ---------- 站内阅读页（整页跳转，不用弹窗） ---------- */
   const reader = document.getElementById('reader');
   const readerBody = document.getElementById('reader-body');
   const readerTitle = document.getElementById('reader-title');
   const readerKicker = document.getElementById('reader-kicker');
-  const readerClose = document.getElementById('reader-close');
-  let lastFocused = null;
+  const readerBrand = document.getElementById('reader-brand');
   let readerToken = 0;
 
   function showReaderError(message) {
@@ -1230,21 +1234,18 @@
     readerBody.innerHTML = '<div class="md">' + html + '</div>';
     const root = readerBody.querySelector('.md');
     if (root) prepareReaderDom(root, basePath, title);
-    readerBody.scrollTop = 0;
   }
 
-  function openReader(kind, item) {
+  function showReaderPage(kind, item) {
     if (!reader || !readerBody) return;
-    lastFocused = document.activeElement;
     readerToken += 1;
     const token = readerToken;
     reader.hidden = false;
-    document.body.classList.add('reader-open');
+    document.body.classList.add('reader-mode');
     readerKicker.textContent = kind === 'project' ? '项目介绍' : '论文阅读笔记';
     readerTitle.textContent = (item && item.title) || '';
-    readerBody.innerHTML = '<p class="reader-loading">正在加载阅读组件…</p>';
-    readerBody.scrollTop = 0;
-    if (readerClose) readerClose.focus();
+    document.title = ((item && item.title) || '阅读') + ' · ' + SITE.name;
+    readerBody.innerHTML = '<p class="reader-loading">正在加载阅读内容…</p>';
 
     ensureReaderDeps().then(function () {
       if (token !== readerToken) return;
@@ -1284,13 +1285,15 @@
     });
   }
 
-  function closeReader() {
-    if (!reader || reader.hidden) return;
-    reader.hidden = true;
+  function showReaderPageError(kicker, title, message) {
+    if (!reader || !readerBody) return;
     readerToken += 1;
-    document.body.classList.remove('reader-open');
-    readerBody.innerHTML = '';
-    if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
+    reader.hidden = false;
+    document.body.classList.add('reader-mode');
+    readerKicker.textContent = kicker;
+    readerTitle.textContent = title;
+    document.title = title + ' · ' + SITE.name;
+    readerBody.innerHTML = '<p class="reader-error">' + esc(message) + '</p>';
   }
 
   /* ---------- 基础信息渲染 ---------- */
@@ -1299,50 +1302,43 @@
   document.title = SITE.name + ' · 个人主页';
   document.getElementById('footer-github').href = SITE.github;
   document.getElementById('footer-updated').textContent = SITE.updated;
+  if (readerBrand) readerBrand.textContent = SITE.name;
 
   renderProjects();
   renderNotes();
 
-  /* ---------- 点击卡片 / 标题 / 箭头 / 笔记 → 站内阅读 ---------- */
+  /* ---------- 点击卡片空白区域也跳转到独立阅读页 ---------- */
   document.addEventListener('click', function (event) {
     if (!event.target || typeof event.target.closest !== 'function') return;
     if (event.target.closest('a')) return;
-    const card = event.target.closest('.card[data-kind]');
+    const card = event.target.closest('.card[data-href]');
     if (!card) return;
-    const kind = card.getAttribute('data-kind');
-    if (kind === 'project') {
-      const dir = card.getAttribute('data-dir');
-      const project = PROJECTS.find(function (p) { return p.dir === dir; });
-      if (project) openReader('project', project);
-    } else if (kind === 'note') {
-      const md = card.getAttribute('data-md');
-      const note = NOTES.find(function (n) { return n.md === md; });
-      if (note) openReader('note', note);
-    }
+    window.location.href = card.getAttribute('data-href');
   });
 
-  if (reader) {
-    reader.addEventListener('click', function (event) {
-      if (event.target === reader) closeReader();
-    });
-    if (readerClose) readerClose.addEventListener('click', closeReader);
-    document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape' && !reader.hidden) closeReader();
-    });
-  }
-
-  /* 支持 ?note=paper-reading-notes/xxx.md 直接打开阅读窗（方便分享与测试） */
-  (function openReaderFromQuery() {
-    let path = '';
+  /* 支持 ?note=... 或 ?project=... 整页打开阅读页（可分享链接） */
+  (function showReaderFromQuery() {
+    let params;
     try {
-      path = new URLSearchParams(window.location.search).get('note') || '';
-    } catch (e) {}
+      params = new URLSearchParams(window.location.search);
+    } catch (e) {
+      return;
+    }
+    const projectDir = params.get('project');
+    if (projectDir) {
+      const project = PROJECTS.find(function (p) { return p.dir === projectDir; });
+      if (project) { showReaderPage('project', project); return; }
+      showReaderPageError('项目介绍', '没有找到这个项目', '项目目录：' + projectDir);
+      return;
+    }
+    let path = params.get('note') || '';
     if (!path) return;
     path = path.replace(/^\.\//, '');
     const note = NOTES.find(function (n) { return n.md === path; });
-    if (note) { openReader('note', note); return; }
+    if (note) { showReaderPage('note', note); return; }
     const project = PROJECTS.find(function (p) { return p.md === path || p.dir === path; });
-    if (project) openReader('project', project);
+    if (project) { showReaderPage('project', project); return; }
+    showReaderPageError('站内阅读', '没有找到这篇笔记', '路径：' + path);
   })();
 
   /* ============================================================
@@ -1624,8 +1620,8 @@
       if (!running) return;
       rafId = requestAnimationFrame(frame);
 
-      // 站内阅读弹层打开时暂停背景更新（弹层关闭后恢复）
-      if (document.body.classList.contains('reader-open')) {
+      // 站内阅读页打开时暂停背景更新
+      if (document.body.classList.contains('reader-mode')) {
         s.last = now;
         return;
       }
