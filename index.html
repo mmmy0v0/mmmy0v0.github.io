@@ -1184,7 +1184,7 @@
         '<li class="card" data-kind="project" data-href="' + esc(href) + '">' +
           '<div class="card-head">' +
             '<h3 class="card-title"><a href="' + esc(href) + '">' + esc(p.title) + '</a></h3>' +
-            '<a class="card-link" href="' + esc(href) + '" aria-label="阅读项目介绍" title="阅读项目介绍">→</a>' +
+            '<a class="card-link" href="' + esc(href) + '" aria-label="阅读项目介绍" title="阅读项目介绍">↗</a>' +
           '</div>' +
           (p.desc ? '<p class="card-desc">' + esc(p.desc) + '</p>' : '') +
           (p.tags && p.tags.length
@@ -1208,7 +1208,7 @@
           '<h3 class="card-title"><a href="' + esc(href) + '">' + esc(n.title) + '</a></h3>' +
           (n.summary ? '<p class="card-desc">' + esc(n.summary) + '</p>' : '') +
           '<div class="note-links">' +
-            '<a href="' + esc(href) + '">笔记 →</a>' +
+            '<a href="' + esc(href) + '">笔记 ↗</a>' +
             (n.paper ? '<span class="sep">·</span><a href="' + esc(n.paper) + '" target="_blank" rel="noopener">原文 ↗</a>' : '') +
           '</div>' +
         '</li>'
